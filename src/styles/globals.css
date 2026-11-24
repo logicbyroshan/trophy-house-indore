@@ -1,0 +1,185 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Shree Lipi 0332";
+  src: url("/fonts/shree-eng-0332.woff2") format("woff2"),
+       url("/fonts/shree-eng-0332.woff") format("woff");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 0.32s;
+
+  --c-bg: #faf7f1;
+  --c-bg-alt: #f4f0e7;
+  --c-surface: #ffffff;
+  --c-surface-2: #fbf8f4;
+  --c-plinth: #f6f2ea;
+  --c-line: #dfd9d0;
+  --c-line-soft: #ece8e0;
+  --c-line-gold: #decdac;
+  --c-text: #1a202e;
+  --c-text-muted: #4e535e;
+  --c-text-subtle: #666c77;
+  --c-ink: #11213a;
+  --c-ink-2: #1f324f;
+  --c-ink-deep: #061226;
+  --c-on-ink: #f8f5ef;
+  --c-on-ink-muted: #c7c2b9;
+  --c-on-ink-subtle: #9e998f;
+  --c-brand-red: #c41411;
+  --c-gold: #d0a44e;
+  --c-gold-strong: #8c5d1e;
+  --c-gold-bright: #e5c577;
+  --c-gold-tint: #f9efd9;
+  --c-whatsapp: #48c665;
+  --c-whatsapp-ink: #093e1b;
+  --shadow-sm: 0 1px 2px #1622350d;
+  --shadow-md: 0 4px 14px -4px #1622351a, 0 1px 3px #1622350d;
+  --shadow-lg: 0 18px 40px -18px #16223547, 0 2px 8px #1622350f;
+}
+
+[data-theme="dark"] {
+  --c-bg: #0a111d;
+  --c-bg-alt: #0f1826;
+  --c-surface: #141d2b;
+  --c-surface-2: #1a2433;
+  --c-plinth: #1c2636;
+  --c-line: #2d3746;
+  --c-line-soft: #232c39;
+  --c-line-gold: #5d4a29;
+  --c-text: #f3f0e9;
+  --c-text-muted: #bab5ac;
+  --c-text-subtle: #928d83;
+  --c-ink: #050b16;
+  --c-ink-2: #0f1826;
+  --c-ink-deep: #03060e;
+  --c-on-ink: #f6f3ed;
+  --c-on-ink-muted: #bfbab1;
+  --c-on-ink-subtle: #959086;
+  --c-brand-red: #ff5f59;
+  --c-gold: #ddb763;
+  --c-gold-strong: #e9c673;
+  --c-gold-bright: #f1d78f;
+  --c-gold-tint: #36280e;
+  --c-whatsapp: #5fd276;
+  --c-whatsapp-ink: #06210d;
+  --shadow-sm: 0 1px 2px #0000004d;
+  --shadow-md: 0 4px 14px -4px #00000073, 0 1px 3px #0000004d;
+  --shadow-lg: 0 18px 40px -18px #000000b3, 0 2px 8px #00000059;
+}
+
+body {
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Plinths */
+.plinth {
+  background: radial-gradient(ellipse 78% 62% at 50% 62%, var(--c-plinth) 0%, var(--c-surface) 72%);
+}
+
+.plinth-ink {
+  background: radial-gradient(78% 62% at 50% 62%, #ffffff17 0%, #fff0 70%);
+}
+
+/* Ink bands */
+.ink-band {
+  background-color: var(--c-ink);
+  background-image: radial-gradient(60% 80% at 15% 0, #9c7a3d24, #0000 60%),
+                    radial-gradient(50% 70% at 92% 100%, #9c7a3d1a, #0000 62%);
+}
+
+/* Eyebrow typography */
+.eyebrow {
+  font-size: var(--text-xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Card hover animation */
+.card-lift {
+  transition: transform var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--c-line-gold);
+}
+
+/* Logo brand fonts */
+.logo-name {
+  color: var(--c-brand-red);
+  font-family: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
+  font-weight: 700;
+}
+
+.logo-tagline {
+  color: var(--c-brand-red);
+  font-family: "Shree Lipi 0332", Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+[data-theme="dark"] .logo-name,
+[data-theme="dark"] .logo-tagline {
+  color: #ff5f59;
+}
+
+.logo-on-ink .logo-name,
+.logo-on-ink .logo-tagline {
+  color: #ff5f59;
+}
+
+/* Tabular nums */
+.nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* 2-line clamp */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Gold text gradient */
+.text-gradient-gold {
+  background: linear-gradient(135deg, var(--c-gold-bright) 0%, var(--c-gold) 60%, var(--c-gold-strong) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Horizontal scroll rails without scrollbar */
+.rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
