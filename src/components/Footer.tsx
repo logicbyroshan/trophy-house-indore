@@ -1,119 +1,127 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { CATEGORIES } from "@/data/categories";
-import { siteConfig } from "@/data/siteConfig";
-import { IconMapPin, IconPhone, IconMail } from "./Icons";
+import { siteConfig, whatsappLink } from "@/data/siteConfig";
+import BrandLogo from "./BrandLogo";
+import { Badge, Button } from "./ui";
+import { IconMapPin, IconPhone, IconMail, IconWhatsApp } from "./Icons";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="ink-band mt-auto text-on-ink">
-      <div className="mx-auto max-w-shell px-4 pb-28 pt-14 md:px-6 md:pb-14 md:pt-16">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+    <footer className="ink-band relative mt-auto text-on-ink">
+      {/* Top Signature Champagne Gold Hairline */}
+      <div
+        aria-hidden="true"
+        className="hairline-gold pointer-events-none absolute inset-x-0 top-0 h-px"
+      />
+
+      <div className="mx-auto max-w-shell px-4 pb-28 pt-14 sm:px-6 md:pb-14 md:pt-16 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand Column */}
-          <div className="md:col-span-4">
-            <span className="flex items-center gap-2.5 logo-on-ink">
-              <Image
-                src="/logo.png"
-                alt=""
-                width={200}
-                height={200}
-                loading="eager"
-                decoding="async"
-                aria-hidden="true"
-                className="h-11 w-11 shrink-0 object-contain"
-              />
-              <span className="flex min-w-0 flex-col leading-none">
-                <span className="logo-name whitespace-nowrap text-[1.05rem] leading-none tracking-[0.02em]">
-                  TROPHY HOUSE
-                </span>
-                <span className="logo-tagline mt-1 whitespace-nowrap text-[0.7rem] leading-none tracking-[0.02em]">
-                  A Mark of Quality Awards
-                </span>
-              </span>
-            </span>
+          <div className="sm:col-span-2 lg:col-span-4">
+            <Link
+              href="/"
+              aria-label="TROPHY HOUSE — Home"
+              className="inline-block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              <BrandLogo onInk />
+            </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-on-ink-muted">
-              Trophy, medal and memento manufacturers in Indore since inception.
-              Three showrooms across the city and our own manufacturing plant on
-              Sanwer Road.
+              Trophy, medal and memento manufacturers in Indore. Three showrooms
+              across the city and our own manufacturing facility on Sanwer Road.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full border border-on-ink-subtle/30 px-3 py-1 text-on-ink-subtle">
-                Wood & MDF
-              </span>
-              <span className="rounded-full border border-on-ink-subtle/30 px-3 py-1 text-on-ink-subtle">
-                Acrylic
-              </span>
-              <span className="rounded-full border border-on-ink-subtle/30 px-3 py-1 text-on-ink-subtle">
-                ABS Metallic
-              </span>
-              <span className="rounded-full border border-on-ink-subtle/30 px-3 py-1 text-on-ink-subtle">
-                Metal Cups
-              </span>
-              <span className="rounded-full border border-on-ink-subtle/30 px-3 py-1 text-on-ink-subtle">
-                Medals
-              </span>
-              <span className="rounded-full border border-on-ink-subtle/30 px-3 py-1 text-on-ink-subtle">
-                Badges
-              </span>
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {[
+                "Wood & MDF",
+                "Acrylic",
+                "ABS Metallic",
+                "Metal Cups",
+                "Medals",
+                "Badges",
+              ].map((tag) => (
+                <Badge key={tag} variant="on-ink" size="sm">
+                  {tag}
+                </Badge>
+              ))}
             </div>
           </div>
 
           {/* Catalogue Links Column */}
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <h2 className="eyebrow text-gold-bright">Catalogue</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {CATEGORIES.map((cat) => (
                 <li key={cat.slug}>
                   <Link
                     href={`/${cat.slug}/`}
-                    className="text-on-ink-muted transition hover:text-gold-bright"
+                    className="text-on-ink-muted transition hover:text-gold-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     {cat.title}
                   </Link>
                 </li>
               ))}
-              <li>
+              <li className="pt-1">
                 <Link
                   href="/bulk-corporate-orders/"
-                  className="font-medium text-gold transition hover:text-gold-bright"
+                  className="font-semibold text-gold-bright transition hover:text-gold-champagne"
                 >
                   Bulk Orders →
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/search/"
+                  className="text-on-ink-subtle transition hover:text-gold-bright"
+                >
+                  Search all 526 designs
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Showrooms & Factory Column */}
-          <div className="md:col-span-4">
-            <h2 className="eyebrow text-gold-bright">Showrooms & Factory</h2>
+          <div className="lg:col-span-3">
+            <h2 className="eyebrow text-gold-bright">
+              Showrooms &amp; Factory
+            </h2>
             <ul className="mt-4 space-y-4 text-sm">
               {siteConfig.showrooms.map((showroom, idx) => (
                 <li key={idx} className="flex gap-2.5">
-                  <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                  <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-bright" />
                   <span>
-                    <span className="block font-medium text-on-ink">
-                      {showroom.name}
-                      {showroom.tag && (
-                        <span className="ml-1.5 text-xs font-normal text-gold-bright">
-                          · {showroom.tag}
-                        </span>
-                      )}
-                    </span>
-                    <span className="block text-on-ink-subtle">
-                      {showroom.address}
-                    </span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        showroom.address
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      <span className="block font-medium text-on-ink transition group-hover:text-gold-bright">
+                        {showroom.name}
+                        {showroom.tag && (
+                          <span className="ml-1.5 text-xs font-normal text-gold-bright">
+                            · {showroom.tag}
+                          </span>
+                        )}
+                      </span>
+                      <span className="block text-on-ink-subtle">
+                        {showroom.address}
+                      </span>
+                    </a>
                   </span>
                 </li>
               ))}
               <li className="flex gap-2.5">
-                <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-bright" />
                 <span>
-                  <span className="block font-medium text-on-ink">Factory</span>
+                  <span className="block font-medium text-on-ink">
+                    Manufacturing Facility
+                  </span>
                   <span className="block text-on-ink-subtle">
                     {siteConfig.factory}
                   </span>
@@ -123,7 +131,7 @@ export default function Footer() {
           </div>
 
           {/* Contact Column */}
-          <div className="md:col-span-2">
+          <div className="lg:col-span-3">
             <h2 className="eyebrow text-gold-bright">Contact</h2>
             <ul className="mt-4 space-y-3 text-sm">
               {siteConfig.phones.map((phone, idx) => (
@@ -132,7 +140,7 @@ export default function Footer() {
                     href={`tel:${phone.replace(/\s/g, "")}`}
                     className="nums inline-flex items-center gap-2 text-on-ink-muted transition hover:text-gold-bright"
                   >
-                    <IconPhone className="h-4 w-4 shrink-0 text-gold" />
+                    <IconPhone className="h-4 w-4 shrink-0 text-gold-bright" />
                     {phone}
                   </a>
                 </li>
@@ -140,21 +148,40 @@ export default function Footer() {
               <li>
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="inline-flex items-start gap-2 break-all text-on-ink-muted transition hover:text-gold-bright"
+                  className="inline-flex items-start gap-2 break-words text-[13px] text-on-ink-muted transition hover:text-gold-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold xl:text-sm"
                 >
-                  <IconMail className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-                  {siteConfig.email}
+                  <IconMail className="mt-0.5 h-4 w-4 shrink-0 text-gold-bright" />
+                  <span>
+                    {siteConfig.email.split("@")[0]}@<wbr />
+                    {siteConfig.email.split("@")[1]}
+                  </span>
                 </a>
               </li>
             </ul>
+
+            <div className="mt-5">
+              <Button
+                href={whatsappLink(
+                  "Hi Trophy House, I'd like to enquire about your trophies."
+                )}
+                variant="on-ink-outline"
+                size="sm"
+                iconLeft={
+                  <IconWhatsApp className="h-3.5 w-3.5 text-whatsapp-bright" />
+                }
+              >
+                WhatsApp Desk
+              </Button>
+            </div>
           </div>
         </div>
 
-        {/* Bottom copyright row */}
+        {/* Bottom Copyright Row */}
         <div className="mt-12 flex flex-col items-center gap-3 border-t border-on-ink-subtle/20 pt-6 text-xs text-on-ink-subtle sm:flex-row sm:justify-between">
           <p>© {currentYear} Trophy House Indore. All rights reserved.</p>
           <p>
-            Pricing shared on enquiry · engraving, printing & GST quoted separately.
+            Pricing shared on enquiry · engraving, printing &amp; GST quoted
+            separately.
           </p>
         </div>
       </div>

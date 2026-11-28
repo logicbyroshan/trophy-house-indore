@@ -8,13 +8,27 @@ import {
   siteConfig,
   productImageUrl,
   displayName,
-  whatsappLink,
+  bandLabel,
 } from "@/data/siteConfig";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import ProtectedImage from "@/components/ProtectedImage";
+import ProductGallery from "@/components/ProductGallery";
+import ProductActions from "@/components/ProductActions";
 import PriceBand from "@/components/PriceBand";
 import ProductCard, { Product } from "@/components/ProductCard";
-import { IconWhatsApp, IconPhone, IconMapPin } from "@/components/Icons";
+import {
+  Accordion,
+  Button,
+  Card,
+  Container,
+  Heading,
+} from "@/components/ui";
+import {
+  IconEngrave,
+  IconTruck,
+  IconMapPin,
+  IconArrowRight,
+  IconInfo,
+} from "@/components/Icons";
 
 const allProducts = productsData as Product[];
 
@@ -87,18 +101,22 @@ export default async function ProductDetailPage({
   }
 
   const category = getCategoryBySlug(product.categorySlug);
+  const categoryTitle = category?.title ?? product.category;
   const title = displayName(product);
   const imgUrl = productImageUrl(product, { width: 1000, quality: 85 });
-  const cleanPhone = siteConfig.phones[0].replace(/\s/g, "");
 
-  // 4 related recommendations from same category
-  const relatedProducts = allProducts
-    .filter(
-      (p) =>
-        p.categorySlug === product.categorySlug &&
-        p.productNo !== product.productNo
-    )
-    .slice(0, 4);
+  // Smartly pick 4 adjacent sibling products from the same category for varied internal linking
+  const siblings = allProducts.filter(
+    (p) => p.categorySlug === product.categorySlug
+  );
+  const currentIdx = siblings.findIndex((p) => p.slug === product.slug);
+  const relatedProducts: Product[] = [];
+  for (let offset = 1; offset <= siblings.length && relatedProducts.length < 4; offset++) {
+    const candidate = siblings[(currentIdx + offset) % siblings.length];
+    if (candidate && candidate.slug !== product.slug) {
+      relatedProducts.push(candidate);
+    }
+  }
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -116,10 +134,7 @@ export default async function ProductDetailPage({
       "@type": "Offer",
       url: `${siteConfig.url}/${product.categorySlug}/${product.slug}/`,
       priceCurrency: "INR",
-      price: product.priceBand ? String(product.priceBand * 250) : "100",
-      priceValidUntil: "2027-12-31",
       itemCondition: "https://schema.org/NewCondition",
-      availability: "https://schema.org/InStock",
       seller: {
         "@type": "Organization",
         name: siteConfig.name,
@@ -127,7 +142,45 @@ export default async function ProductDetailPage({
     },
   };
 
-  const whatsappMessage = `Hi Trophy House, I'm interested in "${title}" (Model ${product.productNo}, ${product.category}). Could you share availability and pricing?`;
+  const specRows = [
+    { label: "Model Number", value: `#${product.productNo}`, nums: true },
+    { label: "Category", value: categoryTitle, nums: false },
+    { label: "Price Indicator", value: bandLabel(product.priceBand), nums: false },
+    ...(product.sizes && product.sizes.length > 0
+      ? [{ label: "Sizes", value: product.sizes.join(" · "), nums: true }]
+      : []),
+    {
+      label: "Customisation",
+      value: "Engraving, colour printing & plates (quoted on enquiry)",
+      nums: false,
+    },
+    {
+      label: "Showroom Viewing",
+      value: "Usha Nagar Extn., Jawahar Marg & Sanwer Road, Indore",
+      nums: false,
+    },
+  ];
+
+  const detailAccordionItems = [
+    {
+      id: "engraving",
+      title: "Custom engraving & logo branding",
+      content:
+        "Every award can be personalised at our Sanwer Road facility with recipient names, event titles, dates, and organisation logos. Share your details on WhatsApp to discuss finishing options and artwork layout.",
+    },
+    {
+      id: "pricing",
+      title: "How enquiry-based & bulk pricing works",
+      content:
+        "Exact rates depend on the selected size, engraving/printing requirements, and total quantity. Pricing is shared directly on enquiry — engraving, printing, and GST are quoted transparently.",
+    },
+    {
+      id: "showrooms",
+      title: "Inspect in person across 3 Indore showrooms",
+      content:
+        "Handle physical pieces and compare finishes at our Main Showroom (166, Usha Nagar Extn.), Jawahar Marg (74, Nandlal Pura Square), or our Sanwer Road Industrial Area factory showroom.",
+    },
+  ];
 
   return (
     <>
@@ -136,155 +189,167 @@ export default async function ProductDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
 
-      <div className="mx-auto max-w-shell px-4 py-6 md:px-6 md:py-10">
+      <Container className="py-6 md:py-10">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             {
-              label: category?.title ?? product.category,
+              label: categoryTitle,
               href: `/${product.categorySlug}/`,
             },
             { label: title },
           ]}
         />
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-14">
-          {/* Left Column: Image Spotlight */}
+        <div className="mt-7 grid gap-8 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column: Interactive Museum Spotlight Gallery */}
           <div className="lg:col-span-6">
-            <div className="plinth relative mx-auto aspect-square w-full max-w-[26rem] overflow-hidden rounded-xl border border-line shadow-sm lg:sticky lg:top-40 lg:max-w-none">
-              <ProtectedImage
-                src={imgUrl}
-                alt={title}
-                priority
-                sizes="(max-width: 1024px) 100vw, 550px"
-                className="object-contain p-8 md:p-14"
-              />
-              {/* Plinth shadow */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[28%] bottom-[10%] h-3 rounded-[50%] bg-ink/10 blur-md"
-              />
-            </div>
+            <ProductGallery
+              product={product}
+              title={title}
+              imageUrl={imgUrl}
+            />
           </div>
 
-          {/* Right Column: Product Info & Enquiry Funnel */}
+          {/* Right Column: Editorial Product Information & Conversion Funnel */}
           <div className="lg:col-span-6">
-            <p className="eyebrow text-gold-strong">
-              {category?.title ?? product.category}
-            </p>
-            <h1 className="mt-3 font-display text-xl font-semibold leading-tight text-text">
+            <Link
+              href={`/${product.categorySlug}/`}
+              className="eyebrow inline-flex items-center gap-2 text-gold-strong transition hover:text-text"
+            >
+              <span
+                aria-hidden="true"
+                className="h-px w-6 bg-gradient-to-r from-gold to-gold-strong/40"
+              />
+              {categoryTitle}
+            </Link>
+
+            <Heading as="h1" variant="h1" className="mt-3 text-text">
               {title}
-            </h1>
-            <p className="nums mt-2.5 text-sm text-subtle">
+            </Heading>
+
+            <p className="nums mt-2 text-sm font-medium text-subtle">
               Model {product.productNo}
             </p>
 
             {/* Indicative Price Band */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-y border-line py-5">
-              <PriceBand band={product.priceBand} size="lg" />
-              <span className="text-xs text-subtle">
-                Indicative range · exact rate quoted on enquiry
+            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-5">
+              <PriceBand band={product.priceBand} size="lg" showTooltip />
+              <span className="inline-flex items-center gap-1.5 text-xs text-subtle">
+                <IconInfo className="h-3.5 w-3.5 shrink-0 text-gold-strong" />
+                {product.priceBand !== null
+                  ? "Indicative range · exact rate quoted on enquiry"
+                  : "Exact rate quoted on enquiry · quantity pricing available"}
               </span>
             </div>
 
-            {/* Available Sizes if any */}
-            {product.sizes && product.sizes.length > 0 && (
-              <div className="mt-6">
-                <h2 className="eyebrow text-subtle">Available Sizes</h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {product.sizes.map((s, idx) => (
-                    <li
-                      key={idx}
-                      className="nums rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-text shadow-sm"
+            {/* Interactive Size, Quantity & Conversion CTAs */}
+            <div className="mt-6">
+              <ProductActions
+                title={title}
+                productNo={product.productNo}
+                categoryTitle={categoryTitle}
+                sizes={product.sizes}
+              />
+            </div>
+
+            {/* Craft Assurance Highlights */}
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Card variant="subtle" padding="sm">
+                <IconEngrave className="h-[18px] w-[18px] text-gold-strong" />
+                <p className="mt-2 text-xs font-semibold text-text">
+                  Custom Engraving
+                </p>
+                <p className="mt-0.5 text-[0.72rem] leading-snug text-subtle">
+                  Names, logos &amp; event dates
+                </p>
+              </Card>
+              <Card variant="subtle" padding="sm">
+                <IconTruck className="h-[18px] w-[18px] text-gold-strong" />
+                <p className="mt-2 text-xs font-semibold text-text">
+                  Bulk Supply
+                </p>
+                <p className="mt-0.5 text-[0.72rem] leading-snug text-subtle">
+                  Quantity pricing available
+                </p>
+              </Card>
+              <Card variant="subtle" padding="sm">
+                <IconMapPin className="h-[18px] w-[18px] text-gold-strong" />
+                <p className="mt-2 text-xs font-semibold text-text">
+                  3 Showrooms
+                </p>
+                <p className="mt-0.5 text-[0.72rem] leading-snug text-subtle">
+                  Inspect in person in Indore
+                </p>
+              </Card>
+            </div>
+
+            {/* Structured Product Specifications Sheet */}
+            <Card variant="default" padding="none" className="mt-7 overflow-hidden">
+              <div className="border-b border-line-soft bg-surface-2/60 px-5 py-3">
+                <h2 className="eyebrow text-gold-strong">Specifications</h2>
+              </div>
+              <dl className="divide-y divide-line-soft">
+                {specRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid grid-cols-1 gap-1 px-5 py-3 text-sm sm:grid-cols-12 sm:gap-4"
+                  >
+                    <dt className="text-xs font-medium text-subtle sm:col-span-4">
+                      {row.label}
+                    </dt>
+                    <dd
+                      className={`text-xs font-medium text-text sm:col-span-8 sm:text-sm ${
+                        row.nums ? "nums" : ""
+                      }`}
                     >
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
 
-            {/* CTAs */}
-            <div className="mt-7 space-y-3">
-              <a
-                href={whatsappLink(whatsappMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative inline-flex h-14 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-whatsapp px-7 text-base font-semibold text-white shadow-md transition duration-300 hover:brightness-95 active:scale-[0.98]"
-              >
-                <IconWhatsApp className="h-[22px] w-[22px]" />
-                Enquire on WhatsApp
-              </a>
-
-              <a
-                href={`tel:${cleanPhone}`}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold text-text shadow-sm transition hover:border-line-gold hover:bg-surface-2"
-              >
-                <IconPhone className="h-[18px] w-[18px] text-gold-strong" />
-                Call {siteConfig.phones[0]}
-              </a>
-            </div>
-
-            {/* Product Value Props */}
-            <div className="mt-8 space-y-3.5 border-t border-line-soft pt-6 text-sm text-muted">
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                <span>
-                  <strong>Custom Engraving:</strong> Names, logos, titles and dates
-                  engraved or printed with high precision.
-                </span>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                <span>
-                  <strong>Bulk &amp; Quantity Rates:</strong> Discounted tiered
-                  pricing for schools, clubs, sports meets and corporates.
-                </span>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                <span>
-                  <strong>Inspect Samples:</strong> Available to view and handle
-                  at all three Trophy House showrooms in Indore.
-                </span>
-              </div>
-            </div>
-
-            {/* Showrooms Direct Link */}
-            <div className="mt-6 rounded-lg border border-line bg-surface-2 p-4">
-              <p className="flex items-center gap-2 text-xs font-semibold text-text">
-                <IconMapPin className="h-4 w-4 text-gold-strong" />
-                Available at 3 Indore Showrooms
-              </p>
-              <p className="mt-1 text-xs text-subtle">
-                Usha Nagar Extn. · Jawahar Marg · Sanwer Road Factory
-              </p>
+            {/* Expandable Details Accordion */}
+            <div className="mt-6">
+              <Accordion
+                items={detailAccordionItems}
+                defaultOpenId="engraving"
+              />
             </div>
           </div>
         </div>
 
         {/* Related Products Section */}
         {relatedProducts.length > 0 && (
-          <div className="mt-16 border-t border-line pt-12 md:mt-24 md:pt-16">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="font-display text-xl font-semibold text-text">
-                More in {category?.title ?? product.category}
-              </h2>
-              <Link
+          <section
+            aria-label={`More in ${categoryTitle}`}
+            className="mt-16 border-t border-line pt-12 md:mt-24 md:pt-16"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="eyebrow text-gold-strong">Continue browsing</p>
+                <Heading as="h2" variant="h2" className="mt-2 text-text">
+                  More in {categoryTitle}
+                </Heading>
+              </div>
+              <Button
                 href={`/${product.categorySlug}/`}
-                className="text-sm font-semibold text-gold-strong transition hover:text-text"
+                variant="secondary"
+                size="sm"
+                iconRight={<IconArrowRight className="h-3.5 w-3.5" />}
               >
-                View all →
-              </Link>
+                View all {category?.count ?? ""} designs
+              </Button>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4 lg:gap-5">
               {relatedProducts.map((p) => (
-                <ProductCard key={p.productNo} product={p} />
+                <ProductCard key={`${p.categorySlug}/${p.slug}`} product={p} />
               ))}
             </div>
-          </div>
+          </section>
         )}
-      </div>
+      </Container>
     </>
   );
 }

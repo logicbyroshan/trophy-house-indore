@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image, { ImageLoaderProps } from "next/image";
+import { IconStar } from "./Icons";
 
 const imageKitLoader = ({ src, width, quality }: ImageLoaderProps) => {
   if (src.startsWith("http") && src.includes("ik.imagekit.io")) {
@@ -34,20 +35,46 @@ export default function ProtectedImage({
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   quality = 80,
 }: ProtectedImageProps) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        data-img-fallback="true"
+        className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-subtle"
+      >
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-line-gold/60 bg-gold-tint text-gold-strong">
+          <IconStar className="h-5 w-5" />
+        </span>
+        <span className="text-[11px] font-medium tracking-wide text-subtle">
+          Image unavailable
+        </span>
+      </div>
+    );
+  }
+
   return (
     <>
       <Image
-        loader={imageKitLoader}
+        loader={src.includes("ik.imagekit.io") ? imageKitLoader : undefined}
         src={src}
         alt={alt}
         fill={fill}
         width={width}
         height={height}
         priority={priority}
+        fetchPriority={priority ? "high" : undefined}
         quality={quality}
         sizes={sizes}
         draggable={false}
         onContextMenu={(e) => e.preventDefault()}
+        onError={() => setFailed(true)}
         className={className}
         style={{
           WebkitUserSelect: "none",

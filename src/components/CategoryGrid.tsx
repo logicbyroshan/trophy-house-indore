@@ -2,13 +2,27 @@
 
 import React, { useState, useMemo } from "react";
 import ProductCard, { Product } from "./ProductCard";
-import { IconSearch, IconClose } from "./Icons";
+import {
+  SearchInput,
+  Select,
+  FilterPills,
+  EmptyState,
+  Pagination,
+} from "./ui";
 
 const SORT_OPTIONS = [
   { id: "curated", label: "Curated" },
   { id: "price-asc", label: "Range: low to high" },
   { id: "price-desc", label: "Range: high to low" },
   { id: "model", label: "Model number" },
+];
+
+const BAND_OPTIONS = [
+  { id: "all", label: "All ranges" },
+  { id: "1", label: "Entry range" },
+  { id: "2", label: "Mid range" },
+  { id: "3", label: "Upper range" },
+  { id: "4", label: "Premium range" },
 ];
 
 interface CategoryGridProps {
@@ -22,12 +36,55 @@ export default function CategoryGrid({
 }: CategoryGridProps) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("curated");
+  const [tagFilter, setTagFilter] = useState("all");
+  const [bandFilter, setBandFilter] = useState("all");
   const [limit, setLimit] = useState(24);
 
+  const hasPriceBands = useMemo(
+    () => products.some((p) => typeof p.priceBand === "number"),
+    [products]
+  );
+
+  const availableBandOptions = useMemo(() => {
+    if (!hasPriceBands) return [];
+    const present = new Set(
+      products
+        .map((p) => p.priceBand)
+        .filter((b): b is number => typeof b === "number")
+    );
+    return BAND_OPTIONS.filter(
+      (opt) => opt.id === "all" || present.has(Number(opt.id))
+    );
+  }, [products, hasPriceBands]);
+
+  const filterPills = useMemo(() => {
+    const popularCount = products.filter((p) => p.bestSeller).length;
+    const featuredCount = products.filter((p) => p.featured).length;
+    const newCount = products.filter((p) => p.newArrival).length;
+
+    const pills = [{ id: "all", label: "All designs", count: products.length }];
+    if (popularCount > 0)
+      pills.push({ id: "popular", label: "Popular", count: popularCount });
+    if (featuredCount > 0)
+      pills.push({ id: "featured", label: "Featured", count: featuredCount });
+    if (newCount > 0)
+      pills.push({ id: "new", label: "New arrivals", count: newCount });
+    return pills;
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
-    const q = query.trim().toLowerCase();
     let res = products;
 
+    if (tagFilter === "popular") res = res.filter((p) => p.bestSeller);
+    else if (tagFilter === "featured") res = res.filter((p) => p.featured);
+    else if (tagFilter === "new") res = res.filter((p) => p.newArrival);
+
+    if (bandFilter !== "all") {
+      const targetBand = Number(bandFilter);
+      res = res.filter((p) => p.priceBand === targetBand);
+    }
+
+    const q = query.trim().toLowerCase();
     if (q) {
       res = res.filter((p) => {
         const text = `${p.name ?? ""} ${p.productNo}`.toLowerCase();
@@ -50,126 +107,136 @@ export default function CategoryGrid({
     }
 
     return sorted;
-  }, [products, query, sort]);
+  }, [products, query, sort, tagFilter, bandFilter]);
 
   const displayed = filteredProducts.slice(0, limit);
+  const hasActiveFilters =
+    Boolean(query.trim()) || tagFilter !== "all" || bandFilter !== "all";
 
-  const handleQueryChange = (val: string) => {
-    setQuery(val);
+  const resetAll = () => {
+    setQuery("");
+    setTagFilter("all");
+    setBandFilter("all");
+    setSort("curated");
     setLimit(24);
   };
 
   return (
     <>
-      {/* Sticky Filter & Sort Bar */}
-      <div className="sticky top-[6.6rem] z-30 -mx-4 mb-7 border-y border-line bg-bg/92 px-4 py-3 backdrop-blur-xl md:top-[7.4rem] md:mx-0 md:rounded-lg md:border md:px-4 lg:top-[9.6rem]">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          {/* Search inside category */}
-          <div className="relative flex-1">
-            <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-subtle" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder={`Search in ${categoryTitle.toLowerCase()}…`}
-              aria-label={`Search within ${categoryTitle}`}
-              className="h-11 w-full rounded-full border border-line bg-surface pl-11 pr-10 text-sm text-text placeholder:text-subtle focus:border-line-gold focus:outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => handleQueryChange("")}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-subtle transition hover:bg-surface-2 hover:text-text"
-              >
-                <IconClose className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+      {/* Sticky Architectural Discovery Toolbar */}
+      <div className="sticky top-[var(--header-h,92px)] z-30 -mx-4 mb-8 border-y border-line bg-bg/94 px-4 py-3.5 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 md:mx-0 md:rounded-xl md:border md:px-5 [@media(max-height:500px)]:static">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <SearchInput
+            value={query}
+            onValueChange={(val) => {
+              setQuery(val);
+              setLimit(24);
+            }}
+            placeholder={`Search in ${categoryTitle.toLowerCase()} by name or model…`}
+            label={`Search within ${categoryTitle}`}
+            className="flex-1"
+          />
 
-          {/* Sort dropdown */}
-          <div className="flex items-center gap-3">
-            <label
-              htmlFor="sort"
-              className="sr-only sm:not-sr-only sm:shrink-0 sm:text-xs sm:text-subtle"
-            >
-              Sort
-            </label>
-            <select
+          <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+            {availableBandOptions.length > 2 && (
+              <Select
+                id="price-range"
+                label="Range"
+                value={bandFilter}
+                onChange={(val) => {
+                  setBandFilter(val);
+                  setLimit(24);
+                }}
+                options={availableBandOptions}
+                className="flex-1 sm:flex-none"
+              />
+            )}
+
+            <Select
               id="sort"
-              aria-label="Sort designs"
+              label="Sort"
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value);
+              onChange={(val) => {
+                setSort(val);
                 setLimit(24);
               }}
-              className="h-11 flex-1 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm text-text focus:border-line-gold focus:outline-none sm:flex-none"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              options={SORT_OPTIONS}
+              className="flex-1 sm:flex-none"
+            />
           </div>
         </div>
 
-        {/* Counter */}
-        <p aria-live="polite" className="nums mt-2.5 text-xs text-subtle">
-          {filteredProducts.length === products.length
-            ? `Showing ${displayed.length} of ${products.length} designs`
-            : `${filteredProducts.length} ${
-                filteredProducts.length === 1 ? "match" : "matches"
-              } for “${query}”`}
-        </p>
+        {/* Quick-Filter Pills & Results Status */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          {filterPills.length > 1 && (
+            <FilterPills
+              items={filterPills}
+              activeId={tagFilter}
+              onSelect={(id) => {
+                setTagFilter(id);
+                setLimit(24);
+              }}
+              ariaLabel={`Filter ${categoryTitle}`}
+              size="sm"
+              className="pb-0"
+            />
+          )}
+
+          <div className="ml-auto flex items-center gap-3">
+            <p
+              aria-live="polite"
+              className="nums text-xs font-medium text-subtle"
+            >
+              {filteredProducts.length === products.length
+                ? `Showing ${displayed.length} of ${products.length} designs`
+                : `${filteredProducts.length} ${
+                    filteredProducts.length === 1 ? "match" : "matches"
+                  }${query ? ` for “${query}”` : ""}`}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="text-xs font-semibold text-gold-strong transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Product Grid or Empty State */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line bg-surface-2 px-6 py-16 text-center">
-          <p className="font-display text-lg font-semibold text-text">
-            No designs match “{query}”
-          </p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-            Try a shorter word, or a model number like 3003. We can also make
-            something to order — just ask.
-          </p>
-          <button
-            type="button"
-            onClick={() => handleQueryChange("")}
-            className="mt-6 inline-flex h-11 items-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-text transition hover:border-line-gold"
-          >
-            Clear search
-          </button>
-        </div>
+        <EmptyState
+          title={
+            query
+              ? `No designs match “${query}”`
+              : "No designs match these filters"
+          }
+          description="Try a shorter keyword, widen the price range, or search by model number like 3003. We also manufacture custom pieces to order in our Sanwer Road factory."
+          actionLabel="Reset filters"
+          onAction={resetAll}
+        />
       ) : (
         <>
           <h2 className="sr-only">Designs in {categoryTitle}</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
             {displayed.map((p, idx) => (
               <ProductCard
-                key={p.productNo}
+                key={`${p.categorySlug}/${p.slug}`}
                 product={p}
                 priority={idx < 4}
               />
             ))}
           </div>
 
-          {/* Load More Button */}
-          {limit < filteredProducts.length && (
-            <div className="mt-10 flex flex-col items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setLimit((prev) => prev + 24)}
-                className="inline-flex h-12 items-center rounded-full border border-line bg-surface px-7 text-sm font-semibold text-text shadow-sm transition hover:border-line-gold hover:bg-surface-2 active:scale-[0.98]"
-              >
-                Load {Math.min(24, filteredProducts.length - limit)} more
-              </button>
-              <p className="nums text-xs text-subtle">
-                {displayed.length} of {filteredProducts.length}
-              </p>
-            </div>
-          )}
+          <Pagination
+            shown={displayed.length}
+            total={filteredProducts.length}
+            step={24}
+            onLoadMore={() => setLimit((prev) => prev + 24)}
+          />
         </>
       )}
     </>

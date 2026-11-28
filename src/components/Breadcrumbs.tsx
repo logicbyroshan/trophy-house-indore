@@ -9,9 +9,13 @@ export interface BreadcrumbItem {
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
+  onInk?: boolean;
 }
 
-export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+export default function Breadcrumbs({
+  items,
+  onInk = false,
+}: BreadcrumbsProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -30,7 +34,11 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <nav aria-label="Breadcrumb">
-        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-subtle">
+        <ol
+          className={`flex flex-wrap items-center gap-1.5 text-xs font-medium ${
+            onInk ? "text-on-ink-subtle" : "text-subtle"
+          }`}
+        >
           {items.map((item, index) => {
             const isLast = index === items.length - 1;
             return (
@@ -39,18 +47,30 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
                 className={index > 0 ? "flex items-center gap-1.5" : ""}
               >
                 {index > 0 && (
-                  <span aria-hidden="true" className="text-line">
+                  <span
+                    aria-hidden="true"
+                    className={onInk ? "text-on-ink-subtle/40" : "text-line-gold"}
+                  >
                     /
                   </span>
                 )}
                 {isLast || !item.href ? (
-                  <span aria-current="page" className="line-clamp-1 text-muted">
+                  <span
+                    aria-current="page"
+                    className={`line-clamp-1 ${
+                      onInk ? "text-on-ink-muted" : "text-muted"
+                    }`}
+                  >
                     {item.label}
                   </span>
                 ) : (
                   <Link
                     href={item.href}
-                    className="transition hover:text-gold-strong"
+                    className={`rounded-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                      onInk
+                        ? "hover:text-gold-bright"
+                        : "hover:text-gold-strong"
+                    }`}
                   >
                     {item.label}
                   </Link>

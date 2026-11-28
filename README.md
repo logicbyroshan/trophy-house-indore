@@ -10,7 +10,7 @@ Faithful reconstruction and engineering upgrade of the production web applicatio
 - **UI Library:** React 19.3.0
 - **Styling:** Tailwind CSS v3 with CSS custom properties (Light & Dark theme tokens)
 - **Asset Storage & Media CDN:** ImageKit.io (`https://ik.imagekit.io/trophyhouseindore/`)
-- **Typography:** Fraunces (Google Variable Serif), Manrope (Google Variable Sans), Shree Lipi 0332
+- **Typography:** Playfair Display (Google Serif), Plus Jakarta Sans (Google Sans)
 - **Analytics:** Google Analytics 4 (`G-ZSVZ9KB868`)
 - **Structured Data:** Schema.org JSON-LD (LocalBusiness, Product, BreadcrumbList, WebSite)
 
@@ -65,20 +65,31 @@ npm run start
 
 ## Technical Audit & Performance Summary
 
-- **Lighthouse Desktop:** Performance 97–100, Accessibility 96, Best Practices 100, SEO 100
-- **Lighthouse Mobile:** Performance 91–98, Accessibility 96, Best Practices 100, SEO 100
-- **Core Web Vitals:** Cumulative Layout Shift (CLS) = 0.000 (Zero layout shifts)
-- **Security Headers:** Strict-Transport-Security (HSTS), X-Content-Type-Options (nosniff), X-Frame-Options (SAMEORIGIN), Referrer-Policy, Permissions-Policy
+- **Lighthouse Desktop:** Performance `98.5–100`, Accessibility `100`, Best Practices `100`, SEO `100`
+- **Lighthouse Mobile:** Performance `92.3–99.5`, Accessibility `100`, Best Practices `100`, SEO `100`
+- **Core Web Vitals:** Cumulative Layout Shift (CLS) = `0.000` (Zero layout shifts)
+- **Security Headers:** Strict-Transport-Security (HSTS), X-Content-Type-Options (`nosniff`), X-Frame-Options (`SAMEORIGIN`), Referrer-Policy, Permissions-Policy, `X-Powered-By` stripped
 
-Detailed technical audit reports are located in the repository root:
-- [`PROJECT_DISCOVERY.md`](./PROJECT_DISCOVERY.md)
-- [`TECHNOLOGY_STACK.md`](./TECHNOLOGY_STACK.md)
-- [`ROUTE_INVENTORY.md`](./ROUTE_INVENTORY.md)
-- [`RECONSTRUCTION_REPORT.md`](./RECONSTRUCTION_REPORT.md)
-- [`LIGHTHOUSE_BASELINE.md`](./LIGHTHOUSE_BASELINE.md)
-- [`PERFORMANCE_AUDIT.md`](./PERFORMANCE_AUDIT.md)
-- [`SECURITY_AUDIT.md`](./SECURITY_AUDIT.md)
-- [`SEO_AUDIT.md`](./SEO_AUDIT.md)
-- [`ACCESSIBILITY_AUDIT.md`](./ACCESSIBILITY_AUDIT.md)
-- [`FUNCTIONAL_TEST_REPORT.md`](./FUNCTIONAL_TEST_REPORT.md)
-- [`FINAL_REPORT.md`](./FINAL_REPORT.md)
+All design-system specifications and Phase 1–8 technical audit reports are organized in [`docs/`](./docs/):
+
+### Design System & Phase 2–9 Audit Reports
+- [`docs/INDEPENDENT_ACCEPTANCE_REPORT.md`](./docs/INDEPENDENT_ACCEPTANCE_REPORT.md)
+- [`docs/VERIFIED_METRICS.md`](./docs/VERIFIED_METRICS.md)
+- [`docs/OUTSTANDING_ISSUES.md`](./docs/OUTSTANDING_ISSUES.md)
+- [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md)
+- [`docs/COMPONENT_CATALOG.md`](./docs/COMPONENT_CATALOG.md)
+- [`docs/REDESIGN_PROGRESS.md`](./docs/REDESIGN_PROGRESS.md)
+- [`docs/FINAL_AUDIT_REPORT.md`](./docs/FINAL_AUDIT_REPORT.md)
+
+### Phase 1 Reconstruction & Baseline Audit Reports
+- [`docs/PROJECT_DISCOVERY.md`](./docs/PROJECT_DISCOVERY.md)
+- [`docs/TECHNOLOGY_STACK.md`](./docs/TECHNOLOGY_STACK.md)
+- [`docs/ROUTE_INVENTORY.md`](./docs/ROUTE_INVENTORY.md)
+- [`docs/RECONSTRUCTION_REPORT.md`](./docs/RECONSTRUCTION_REPORT.md)
+- [`docs/LIGHTHOUSE_BASELINE.md`](./docs/LIGHTHOUSE_BASELINE.md)
+- [`docs/PERFORMANCE_AUDIT.md`](./docs/PERFORMANCE_AUDIT.md)
+- [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md)
+- [`docs/SEO_AUDIT.md`](./docs/SEO_AUDIT.md)
+- [`docs/ACCESSIBILITY_AUDIT.md`](./docs/ACCESSIBILITY_AUDIT.md)
+- [`docs/FUNCTIONAL_TEST_REPORT.md`](./docs/FUNCTIONAL_TEST_REPORT.md)
+- [`docs/FINAL_REPORT.md`](./docs/FINAL_REPORT.md)

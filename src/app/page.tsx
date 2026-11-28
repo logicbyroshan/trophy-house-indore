@@ -1,16 +1,31 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import productsData from "@/data/products.json";
 import { CATEGORIES } from "@/data/categories";
 import { siteConfig, whatsappLink } from "@/data/siteConfig";
 import ProductCard, { Product } from "@/components/ProductCard";
+import CategoryCard from "@/components/CategoryCard";
+import HomeCatalogueSearch from "@/components/HomeCatalogueSearch";
 import ProtectedImage from "@/components/ProtectedImage";
+import {
+  Button,
+  Badge,
+  Card,
+  Container,
+  Heading,
+  Section,
+  SectionHeader,
+} from "@/components/ui";
 import {
   IconArrowRight,
   IconWhatsApp,
   IconMapPin,
+  IconFactory,
+  IconEngrave,
+  IconTruck,
+  IconPhone,
+  IconMail,
 } from "@/components/Icons";
 
 export const metadata: Metadata = {
@@ -24,413 +39,409 @@ export const metadata: Metadata = {
 
 const allProducts = productsData as Product[];
 
-// Bestseller IDs: 3003, 3005, 3006, 3017, 3019, 3028, 3041, 3042
 const bestsellerIds = [3003, 3005, 3006, 3017, 3019, 3028, 3041, 3042];
 const bestSellers = bestsellerIds
   .map((id) => allProducts.find((p) => p.productNo === id))
   .filter((p): p is Product => Boolean(p));
 
-// Featured IDs: 3023, 3024, 3037, 3038, 3043, 3069, 3070, 3074
 const featuredIds = [3023, 3024, 3037, 3038, 3043, 3069, 3070, 3074];
 const featuredPieces = featuredIds
   .map((id) => allProducts.find((p) => p.productNo === id))
   .filter((p): p is Product => Boolean(p));
 
+const DIFFERENTIATORS = [
+  {
+    icon: IconFactory,
+    title: "Own manufacturing",
+    subtitle: "Factory on Sanwer Road",
+  },
+  {
+    icon: IconEngrave,
+    title: "Custom engraving",
+    subtitle: "Names, logos & dates",
+  },
+  {
+    icon: IconTruck,
+    title: "Bulk supply",
+    subtitle: "Schools & corporates",
+  },
+  {
+    icon: IconMapPin,
+    title: "3 showrooms",
+    subtitle: "Across Indore",
+  },
+];
+
 export default function HomePage() {
+  const cleanPhone = siteConfig.phones[0].replace(/\s/g, "");
+
   return (
     <>
-      {/* 1. HERO SECTION */}
+      {/* 1. EDITORIAL HERO SECTION */}
       <section className="ink-band relative overflow-hidden text-on-ink">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent"
+          className="hairline-gold pointer-events-none absolute inset-x-0 top-0 h-px"
         />
-        <div className="mx-auto grid max-w-shell items-center gap-10 px-4 pb-10 pt-14 md:px-6 md:pb-20 md:pt-20 lg:grid-cols-12 lg:gap-12 lg:pb-24 lg:pt-24">
-          <div className="reveal lg:col-span-7">
-            <p className="eyebrow flex items-center gap-2.5 text-gold-bright">
-              <span className="h-px w-8 bg-gold-bright/70" />
-              Made in Indore
-            </p>
-            <h1 className="mt-5 max-w-[15ch] font-display text-2xl font-semibold leading-[1.02] text-on-ink">
-              Awards worthy of the{" "}
-              <em className="not-italic text-gradient-gold">achievement</em>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-on-ink-muted">
-              Wood, acrylic, ABS and metal trophies, medals, badges and mementoes —
-              manufactured in our own Sanwer Road factory and supplied to schools,
-              colleges, corporates and sporting events across Madhya Pradesh.
-            </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a
-                href="#categories"
-                className="group inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-gold px-7 text-base font-semibold text-ink-deep shadow-md transition duration-300 hover:bg-gold-bright active:scale-[0.98]"
-              >
-                Browse the catalogue
-                <IconArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
-              <a
-                href={whatsappLink(
-                  "Hi Trophy House, I'd like to know more about your trophies and pricing."
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full border border-on-ink-subtle/40 px-7 text-base font-semibold text-on-ink transition duration-300 hover:border-gold hover:bg-white/5 active:scale-[0.98]"
-              >
-                <IconWhatsApp className="h-[19px] w-[19px] text-whatsapp" />
-                Enquire on WhatsApp
-              </a>
-            </div>
-          </div>
 
-          {/* Hero Right Visual Plinth */}
-          <div className="relative lg:col-span-5">
-            <div className="relative mx-auto flex aspect-[5/4] w-full max-w-[30rem] items-end justify-center sm:aspect-square md:max-w-[24rem] lg:max-w-[30rem]">
-              <div
-                aria-hidden="true"
-                className="plinth-ink absolute inset-0 rounded-full"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-[9%] rounded-full border border-gold/20"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-[22%] rounded-full border border-gold/10"
-              />
-              <div className="absolute bottom-[5%] left-1/2 h-[96%] w-[98%] -translate-x-1/2">
+        <Container className="pb-12 pt-10 md:pb-20 md:pt-16 lg:pb-24 lg:pt-20">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Editorial Copy Column */}
+            <div className="animate-rise lg:col-span-7">
+              <p className="eyebrow flex items-center gap-3 text-gold-bright">
+                <span
+                  aria-hidden="true"
+                  className="h-px w-8 bg-gradient-to-r from-gold-bright to-gold/30"
+                />
+                Made in Indore
+              </p>
+
+              <Heading
+                as="h1"
+                variant="display"
+                className="mt-5 max-w-[14ch] text-on-ink"
+              >
+                Awards worthy of the{" "}
+                <em className="not-italic text-gradient-gold">achievement</em>
+              </Heading>
+
+              <p className="mt-6 max-w-xl text-body-lg text-on-ink-muted">
+                Wood, acrylic, ABS and metal trophies, medals, badges and
+                mementoes — manufactured in our own Sanwer Road factory and
+                supplied to schools, colleges, corporates and sporting events
+                across Madhya Pradesh.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Button
+                  href="#categories"
+                  variant="gold"
+                  size="lg"
+                  iconRight={
+                    <IconArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />
+                  }
+                >
+                  Browse the catalogue
+                </Button>
+                <Button
+                  href={whatsappLink(
+                    "Hi Trophy House, I'd like to know more about your trophies and pricing."
+                  )}
+                  variant="on-ink-outline"
+                  size="lg"
+                  iconLeft={
+                    <IconWhatsApp className="h-[19px] w-[19px] text-whatsapp-bright" />
+                  }
+                >
+                  Enquire on WhatsApp
+                </Button>
+              </div>
+
+              {/* Verified Architectural Facts Strip */}
+              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-3 border-t border-on-ink-subtle/20 pt-6 sm:gap-5">
+                <div className="min-w-0">
+                  <dt className="text-[0.625rem] font-medium uppercase tracking-[0.1em] text-on-ink-subtle sm:text-[0.6875rem] sm:tracking-[0.14em]">
+                    Designs
+                  </dt>
+                  <dd className="nums mt-1 font-display text-display-lg text-gold-champagne">
+                    526
+                  </dd>
+                </div>
+                <div className="min-w-0 border-l border-on-ink-subtle/20 pl-3 sm:pl-4">
+                  <dt className="text-[0.625rem] font-medium uppercase tracking-[0.1em] text-on-ink-subtle sm:text-[0.6875rem] sm:tracking-[0.14em]">
+                    Families
+                  </dt>
+                  <dd className="nums mt-1 font-display text-display-lg text-on-ink">
+                    6
+                  </dd>
+                </div>
+                <div className="min-w-0 border-l border-on-ink-subtle/20 pl-3 sm:pl-4">
+                  <dt className="text-[0.625rem] font-medium uppercase tracking-[0.1em] text-on-ink-subtle sm:text-[0.6875rem] sm:tracking-[0.14em]">
+                    Showrooms
+                  </dt>
+                  <dd className="nums mt-1 font-display text-display-lg text-on-ink">
+                    3 Indore
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Right Hero Trophy Showcase */}
+            <div className="relative lg:col-span-5">
+              <div className="relative mx-auto flex aspect-[1183/1245] w-full max-w-[26rem] items-end justify-center md:max-w-[26rem] lg:max-w-[30rem]">
                 <ProtectedImage
-                  src="https://ik.imagekit.io/trophyhouseindore/products/6009.png"
-                  alt="Metal Cup DM"
+                  src="/images/hero-awards.png"
+                  alt="Trophy House Indore — gold cup, star trophy, crystal award, certificate frame, medal and lapel badge"
                   fill
                   priority
-                  sizes="(max-width: 640px) 360px, (max-width: 1024px) 480px, 600px"
-                  className="object-contain object-bottom drop-shadow-2xl"
+                  quality={90}
+                  sizes="(max-width: 640px) 360px, (max-width: 1024px) 460px, 520px"
+                  className="object-contain object-center drop-shadow-2xl"
                 />
               </div>
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-[16%] bottom-[10%] h-4 rounded-[50%] bg-black/40 blur-lg"
-              />
             </div>
           </div>
-        </div>
+        </Container>
+
+        <div
+          aria-hidden="true"
+          className="hairline-gold pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-60"
+        />
       </section>
 
-      {/* 2. DIFFERENTIATORS STRIP */}
-      <section className="border-b border-line bg-bg-alt">
-        <div className="mx-auto grid max-w-shell grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 md:grid-cols-4 md:px-6 md:py-9">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-gold bg-gold-tint text-gold-strong">
-              <svg
-                aria-hidden="true"
-                className="h-[18px] w-[18px]"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.7"
-                viewBox="0 0 24 24"
-              >
-                <path d="M3.5 20.5h17M4.5 20.5V10l5 3.2V10l5 3.2V6.5h5v14" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-sm font-semibold text-text">
-                Own manufacturing
-              </span>
-              <span className="block text-xs text-subtle">
-                Factory on Sanwer Road
-              </span>
-            </span>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-gold bg-gold-tint text-gold-strong">
-              <svg
-                aria-hidden="true"
-                className="h-[18px] w-[18px]"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.7"
-                viewBox="0 0 24 24"
-              >
-                <path d="m14.8 4.6 4.6 4.6M4 20l1.1-4.2L16.2 4.7a1.9 1.9 0 0 1 2.7 0l.4.4a1.9 1.9 0 0 1 0 2.7L8.2 18.9 4 20Z" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-sm font-semibold text-text">
-                Custom engraving
-              </span>
-              <span className="block text-xs text-subtle">
-                Names, logos, dates
-              </span>
-            </span>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-gold bg-gold-tint text-gold-strong">
-              <svg
-                aria-hidden="true"
-                className="h-[18px] w-[18px]"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.7"
-                viewBox="0 0 24 24"
-              >
-                <path d="M2.8 6.5h10.4v9.8H2.8zM13.2 10h3.9l3.1 3v3.3h-7z" />
-                <circle cx="7" cy="18.2" r="1.8" />
-                <circle cx="17" cy="18.2" r="1.8" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-sm font-semibold text-text">
-                Bulk supply
-              </span>
-              <span className="block text-xs text-subtle">
-                Schools &amp; corporates
-              </span>
-            </span>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-gold bg-gold-tint text-gold-strong">
-              <svg
-                aria-hidden="true"
-                className="h-[18px] w-[18px]"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.7"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" />
-                <circle cx="12" cy="10" r="2.6" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-sm font-semibold text-text">
-                3 showrooms
-              </span>
-              <span className="block text-xs text-subtle">Across Indore</span>
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. SHOP BY CATEGORY */}
-      <section className="bg-bg" id="categories">
-        <div className="mx-auto max-w-shell px-4 py-14 md:px-6 md:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-            <div className="max-w-2xl">
-              <p className="eyebrow flex items-center gap-2.5 text-gold-strong">
-                <span className="h-px w-7 bg-gold-strong/60" />
-                The catalogue
-              </p>
-              <h2 className="mt-3 font-display text-xl font-semibold leading-tight text-text">
-                Shop by category
-              </h2>
-              <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-muted">
-                526 designs across six families — every piece can be engraved and
-                supplied in quantity.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-9 md:mt-11">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
-              {CATEGORIES.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/${cat.slug}/`}
-                  className="card-lift group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-sm"
+      {/* 2. ARCHITECTURAL DIFFERENTIATORS BAR */}
+      <section
+        aria-label="Manufacturing and service highlights"
+        className="border-b border-line bg-bg-alt"
+      >
+        <Container className="py-7 md:py-9">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-0 md:divide-x md:divide-line">
+            {DIFFERENTIATORS.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className={`flex items-start gap-3 sm:gap-3.5 ${
+                    idx > 0 ? "md:pl-6 lg:pl-8" : ""
+                  } ${idx < DIFFERENTIATORS.length - 1 ? "md:pr-4" : ""}`}
                 >
-                  <div className="plinth relative aspect-[5/4] w-full">
-                    <Image
-                      src={`https://ik.imagekit.io/trophyhouseindore/products/${cat.featuredImage}?tr=f-auto,q-80,w-400`}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 50vw, 33vw"
-                      className="object-contain p-6 transition-transform duration-500 ease-ease group-hover:scale-105 sm:p-8"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-line-soft px-4 py-3.5">
-                    <span>
-                      <span className="block font-display text-base font-semibold leading-tight text-text transition group-hover:text-gold-strong sm:text-lg">
-                        {cat.title}
-                      </span>
-                      <span className="nums mt-0.5 block text-xs text-subtle">
-                        {cat.count} designs
-                      </span>
+                  <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-line-gold bg-gold-tint text-gold-strong shadow-xs">
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-snug text-text">
+                      {item.title}
                     </span>
-                    <IconArrowRight className="h-4 w-4 shrink-0 text-subtle transition-transform duration-300 group-hover:translate-x-1 group-hover:text-gold-strong" />
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    <span className="mt-0.5 block text-xs text-subtle">
+                      {item.subtitle}
+                    </span>
+                  </span>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </Container>
       </section>
+
+      {/* 3. SHOP BY CATEGORY — THE SIX FAMILIES */}
+      <Section id="categories" tone="default">
+        <SectionHeader
+          eyebrow="The catalogue"
+          title="Shop by category"
+        />
+
+        <div className="mt-9 grid grid-cols-2 gap-3.5 sm:gap-4 md:mt-11 lg:grid-cols-3 lg:gap-5">
+          {CATEGORIES.map((cat) => (
+            <CategoryCard key={cat.slug} category={cat} />
+          ))}
+        </div>
+      </Section>
 
       {/* 4. BEST SELLERS */}
-      <section className="border-y border-line bg-bg-alt">
-        <div className="mx-auto max-w-shell px-4 py-14 md:px-6 md:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-            <div>
-              <p className="eyebrow flex items-center gap-2.5 text-gold-strong">
-                <span className="h-px w-7 bg-gold-strong/60" />
-                Most requested
-              </p>
-              <h2 className="mt-3 font-display text-xl font-semibold leading-tight text-text">
-                Best sellers
-              </h2>
-              <p className="mt-2 text-sm text-muted">
-                The designs Indore orders again and again — ready to engrave.
-              </p>
-            </div>
-            <Link
+      <Section tone="alt">
+        <SectionHeader
+          eyebrow="Most requested"
+          title="Best sellers"
+          action={
+            <Button
               href="/wood-trophies/"
-              className="text-sm font-semibold text-gold-strong transition hover:text-text"
+              variant="tertiary"
+              size="sm"
+              iconRight={<IconArrowRight className="h-3.5 w-3.5" />}
             >
-              See all wood trophies →
-            </Link>
-          </div>
+              See all wood trophies
+            </Button>
+          }
+        />
 
-          <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {bestSellers.map((product, idx) => (
-              <ProductCard
-                key={product.productNo}
-                product={product}
-                priority={idx < 4}
-              />
-            ))}
-          </div>
+        <div className="mt-9 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:mt-11 lg:grid-cols-4 lg:gap-5">
+          {bestSellers.map((product) => (
+            <ProductCard
+              key={`${product.categorySlug}/${product.slug}`}
+              product={product}
+            />
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* 5. BULK & CORPORATE QUOTE BANNER */}
-      <section className="ink-band relative overflow-hidden text-on-ink">
-        <div className="mx-auto grid max-w-shell items-center gap-8 px-4 py-14 md:px-6 md:py-16 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <p className="eyebrow flex items-center gap-2.5 text-gold-bright">
-              <span className="h-px w-8 bg-gold-bright/70" />
+      {/* 5. BULK & CORPORATE EDITORIAL ATELIER BANNER */}
+      <Section tone="ink" spacing="default">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <p className="eyebrow flex items-center gap-3 text-gold-bright">
+              <span
+                aria-hidden="true"
+                className="h-px w-8 bg-gradient-to-r from-gold-bright to-gold/30"
+              />
               Bulk &amp; corporate
             </p>
-            <h2 className="mt-3 font-display text-xl font-semibold leading-tight text-on-ink">
+            <Heading
+              as="h2"
+              variant="h2"
+              className="mt-3 max-w-[20ch] text-on-ink"
+            >
               Annual day, sports meet or employee awards?
-            </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-on-ink-muted">
+            </Heading>
+            <p className="mt-4 max-w-xl text-body-lg text-on-ink-muted">
               Mixed categories, custom engraving, your logo, your dates — and
-              quantity pricing. Tell us the occasion and the numbers, and we'll
-              quote you directly.
+              quantity pricing. Tell us the occasion and the numbers, and
+              we&apos;ll quote you directly.
             </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-start xl:flex-row">
-            <Link
-              href="/bulk-corporate-orders/"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-ink-deep shadow-md transition hover:bg-gold-bright active:scale-[0.98]"
-            >
-              Request a bulk quote
-            </Link>
-            <a
-              href={whatsappLink(
-                "Hi, I'd like a quote for a bulk/corporate trophy order. Occasion: ___ Quantity: ___"
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-on-ink-subtle/40 px-6 text-sm font-semibold text-on-ink transition hover:border-gold hover:bg-white/5 active:scale-[0.98]"
-            >
-              <IconWhatsApp className="h-4 w-4 text-whatsapp" />
-              Message us now
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. FEATURED PIECES */}
-      <section className="bg-bg">
-        <div className="mx-auto max-w-shell px-4 py-14 md:px-6 md:py-20">
-          <div>
-            <p className="eyebrow flex items-center gap-2.5 text-gold-strong">
-              <span className="h-px w-7 bg-gold-strong/60" />
-              Handpicked
-            </p>
-            <h2 className="mt-3 font-display text-xl font-semibold leading-tight text-text">
-              Featured pieces
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              Mementoes and statement awards from across the catalogue.
-            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Badge variant="on-ink" size="sm">
+                Schools &amp; Colleges
+              </Badge>
+              <Badge variant="on-ink" size="sm">
+                Corporate Recognition
+              </Badge>
+              <Badge variant="on-ink" size="sm">
+                Sports Tournaments
+              </Badge>
+            </div>
           </div>
 
-          <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {featuredPieces.map((product) => (
-              <ProductCard key={product.productNo} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. SHOWROOMS SECTION */}
-      <section className="border-y border-line bg-bg-alt">
-        <div className="mx-auto max-w-shell px-4 py-14 md:px-6 md:py-20">
-          <div>
-            <p className="eyebrow flex items-center gap-2.5 text-gold-strong">
-              <span className="h-px w-7 bg-gold-strong/60" />
-              Come and see
-            </p>
-            <h2 className="mt-3 font-display text-xl font-semibold leading-tight text-text">
-              Three showrooms in Indore
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              Handle the pieces, check the finish, and talk through your
-              engraving in person.
-            </p>
-          </div>
-
-          <div className="mt-9 grid gap-4 md:grid-cols-3 md:gap-5">
-            {siteConfig.showrooms.map((showroom, idx) => (
-              <div
-                key={idx}
-                className="flex flex-col justify-between rounded-lg border border-line bg-surface p-6 shadow-sm transition hover:border-line-gold"
-              >
-                <div>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-lg font-semibold text-text">
-                      {showroom.name}
-                    </h3>
-                    {showroom.tag && (
-                      <span className="rounded-full bg-gold-tint px-2.5 py-0.5 text-xs font-semibold text-gold-strong border border-line-gold">
-                        {showroom.tag}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    {showroom.address}
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-line-soft">
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      showroom.address
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-strong transition hover:text-text"
-                  >
-                    <IconMapPin className="h-3.5 w-3.5" />
-                    Get directions →
-                  </a>
-                </div>
+          {/* Elevated Conversion Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-gold/25 bg-white/[0.04] p-5 backdrop-blur-sm sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-bright">
+                Direct factory quotation
+              </p>
+              <p className="mt-1.5 text-sm text-on-ink-muted">
+                Build a quick brief online or message our Indore desk on
+                WhatsApp for immediate assistance.
+              </p>
+              <div className="mt-5 space-y-2.5">
+                <Button
+                  href="/bulk-corporate-orders/"
+                  variant="gold"
+                  size="lg"
+                  fullWidth
+                  iconRight={
+                    <IconArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  }
+                >
+                  Request a bulk quote
+                </Button>
+                <Button
+                  href={whatsappLink(
+                    "Hi, I'd like a quote for a bulk/corporate trophy order. Occasion: ___ Quantity: ___"
+                  )}
+                  variant="on-ink-outline"
+                  size="md"
+                  fullWidth
+                  iconLeft={
+                    <IconWhatsApp className="h-[18px] w-[18px] text-whatsapp-bright" />
+                  }
+                >
+                  Message us now
+                </Button>
               </div>
-            ))}
+              <div className="mt-4 flex items-center justify-between border-t border-on-ink-subtle/20 pt-3.5 text-xs text-on-ink-subtle">
+                <span>Prefer a quick call?</span>
+                <a
+                  href={`tel:${cleanPhone}`}
+                  className="nums inline-flex items-center gap-1.5 font-semibold text-gold-bright transition hover:text-gold-champagne"
+                >
+                  <IconPhone className="h-3.5 w-3.5" />
+                  {siteConfig.phones[0]}
+                </a>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      </Section>
+
+      {/* 6. FEATURED PIECES + INTEGRATED CATALOGUE SEARCH */}
+      <Section tone="default">
+        <HomeCatalogueSearch
+          allProducts={allProducts}
+          featuredPieces={featuredPieces}
+        />
+      </Section>
+
+      {/* 7. THREE SHOWROOMS & FACTORY IN INDORE */}
+      <Section id="showrooms" tone="alt">
+        <SectionHeader
+          eyebrow="Come and see"
+          title="Three showrooms in Indore"
+        />
+
+        <div className="mt-9 grid gap-4 md:mt-11 md:grid-cols-3 md:gap-5">
+          {siteConfig.showrooms.map((showroom, idx) => (
+            <Card
+              key={showroom.name}
+              variant="interactive"
+              padding="md"
+              className="flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="nums text-xs font-semibold tracking-[0.14em] text-gold-strong">
+                    0{idx + 1}
+                  </span>
+                  {showroom.tag && (
+                    <Badge variant="gold" size="xs">
+                      {showroom.tag}
+                    </Badge>
+                  )}
+                </div>
+                <Heading as="h3" variant="h3" className="mt-3 text-text">
+                  {showroom.name}
+                </Heading>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                  {showroom.address}
+                </p>
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line-soft pt-4">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    showroom.address
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-strong transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  <IconMapPin className="h-3.5 w-3.5" />
+                  Get directions →
+                </a>
+                <a
+                  href={`tel:${cleanPhone}`}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-subtle transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  <IconPhone className="h-3.5 w-3.5 text-gold-strong" />
+                  Call
+                </a>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        {/* Factory & Direct Desk Strip */}
+        <Card
+          variant="subtle"
+          padding="sm"
+          className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+        >
+          <div className="flex items-start gap-3 sm:items-center">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-line-gold bg-gold-tint text-gold-strong">
+              <IconFactory className="h-4 w-4" />
+            </span>
+            <p className="text-xs leading-relaxed text-muted sm:text-sm">
+              <strong className="font-semibold text-text">
+                Manufacturing Facility:
+              </strong>{" "}
+              {siteConfig.factory}
+            </p>
+          </div>
+          <a
+            href={`mailto:${siteConfig.email}`}
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-gold-strong transition hover:text-text"
+          >
+            <IconMail className="h-3.5 w-3.5" />
+            {siteConfig.email}
+          </a>
+        </Card>
+      </Section>
     </>
   );
 }
