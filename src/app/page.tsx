@@ -78,16 +78,16 @@ export default function HomePage() {
   return (
     <>
       {/* 1. EDITORIAL HERO SECTION */}
-      <section className="ink-band relative overflow-hidden text-on-ink">
+      <section className="ink-band relative flex min-h-[calc(100svh-7.5rem)] items-center overflow-hidden text-on-ink lg:min-h-[calc(100svh-9.5rem)]">
         <div
           aria-hidden="true"
           className="hairline-gold pointer-events-none absolute inset-x-0 top-0 h-px"
         />
 
-        <Container className="pb-12 pt-10 md:pb-20 md:pt-16 lg:pb-24 lg:pt-20">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <Container className="py-8 md:py-12 lg:py-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Editorial Copy Column */}
-            <div className="animate-rise lg:col-span-7">
+            <div className="animate-rise lg:col-span-6">
               <p className="eyebrow flex items-center gap-3 text-gold-bright">
                 <span
                   aria-hidden="true"
@@ -99,18 +99,11 @@ export default function HomePage() {
               <Heading
                 as="h1"
                 variant="display"
-                className="mt-5 max-w-[14ch] text-on-ink"
+                className="mt-5 max-w-[13ch] text-on-ink"
               >
                 Awards worthy of the{" "}
                 <em className="not-italic text-gradient-gold">achievement</em>
               </Heading>
-
-              <p className="mt-6 max-w-xl text-body-lg text-on-ink-muted">
-                Wood, acrylic, ABS and metal trophies, medals, badges and
-                mementoes — manufactured in our own Sanwer Road factory and
-                supplied to schools, colleges, corporates and sporting events
-                across Madhya Pradesh.
-              </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Button
@@ -167,15 +160,15 @@ export default function HomePage() {
             </div>
 
             {/* Right Hero Trophy Showcase */}
-            <div className="relative lg:col-span-5">
-              <div className="relative mx-auto flex aspect-[1183/1245] w-full max-w-[26rem] items-end justify-center md:max-w-[26rem] lg:max-w-[30rem]">
+            <div className="relative flex justify-center lg:col-span-6 lg:justify-end">
+              <div className="relative aspect-[1183/1245] w-full max-w-[23rem] sm:max-w-[28rem] lg:h-[min(70svh,41rem)] lg:w-auto lg:max-w-full">
                 <ProtectedImage
                   src="/images/hero-awards.png"
                   alt="Trophy House Indore — gold cup, star trophy, crystal award, certificate frame, medal and lapel badge"
                   fill
                   priority
                   quality={90}
-                  sizes="(max-width: 640px) 360px, (max-width: 1024px) 460px, 520px"
+                  sizes="(max-width: 640px) 368px, (max-width: 1024px) 448px, 620px"
                   className="object-contain object-center drop-shadow-2xl"
                 />
               </div>
