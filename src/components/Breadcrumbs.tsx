@@ -66,7 +66,7 @@ export default function Breadcrumbs({
                 ) : (
                   <Link
                     href={item.href}
-                    className={`rounded-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    className={`inline-flex min-h-[26px] items-center rounded-sm py-0.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                       onInk
                         ? "hover:text-gold-bright"
                         : "hover:text-gold-strong"

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { siteConfig, whatsappLink } from "@/data/siteConfig";
+import { trackConversion } from "@/lib/analytics";
 import { Button, useToast } from "./ui";
 import {
   IconWhatsApp,
@@ -42,6 +43,10 @@ export default function ProductActions({
   const ctaSuffix = [selectedSize, selectedQty].filter(Boolean).join(" · ");
 
   const handleCopyModel = async () => {
+    trackConversion("product_model_copy", {
+      product_no: productNo,
+      category: categoryTitle,
+    });
     try {
       await navigator.clipboard.writeText(`Model ${productNo} — ${title}`);
       showToast(`Copied Model ${productNo} to clipboard`, "success");
@@ -51,6 +56,10 @@ export default function ProductActions({
   };
 
   const handleShare = async () => {
+    trackConversion("product_share", {
+      product_no: productNo,
+      category: categoryTitle,
+    });
     const shareUrl = typeof window !== "undefined" ? window.location.href : "";
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -101,7 +110,7 @@ export default function ProductActions({
                     setSelectedSize((prev) => (prev === size ? null : size))
                   }
                   aria-pressed={active}
-                  className={`nums inline-flex h-10 items-center gap-1.5 rounded-sm border px-4 text-sm font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                  className={`nums inline-flex h-10 items-center gap-1.5 rounded-[6px] border px-4 text-sm font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                     active
                       ? "border-gold bg-ink text-on-ink shadow-sm"
                       : "border-line bg-surface text-text shadow-xs hover:border-line-gold hover:bg-surface-2"
@@ -141,7 +150,7 @@ export default function ProductActions({
                   setSelectedQty((prev) => (prev === tier ? null : tier))
                 }
                 aria-pressed={active}
-                className={`nums inline-flex h-9 items-center justify-center rounded-sm border px-3 text-xs font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                className={`nums inline-flex h-9 items-center justify-center rounded-[6px] border px-3 text-xs font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                   active
                     ? "border-gold bg-gold-tint font-semibold text-gold-strong"
                     : "border-line bg-surface text-muted hover:border-line-gold hover:text-text"
@@ -161,6 +170,13 @@ export default function ProductActions({
           variant="whatsapp"
           size="lg"
           fullWidth
+          onClick={() =>
+            trackConversion("whatsapp_enquiry_click", {
+              source: "product_detail",
+              product_no: productNo,
+              category: categoryTitle,
+            })
+          }
           iconLeft={<IconWhatsApp className="h-5 w-5" />}
         >
           Enquire on WhatsApp{ctaSuffix ? ` (${ctaSuffix})` : ""}
@@ -172,6 +188,12 @@ export default function ProductActions({
             variant="secondary"
             size="md"
             fullWidth
+            onClick={() =>
+              trackConversion("phone_call_click", {
+                source: "product_detail",
+                product_no: productNo,
+              })
+            }
             iconLeft={<IconPhone className="h-4 w-4 text-gold-strong" />}
             className="nums"
           >

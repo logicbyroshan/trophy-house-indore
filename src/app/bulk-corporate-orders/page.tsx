@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { siteConfig, whatsappLink } from "@/data/siteConfig";
+import { buildFaqJsonLd } from "@/lib/seo";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import BulkEnquiryBuilder from "@/components/BulkEnquiryBuilder";
 import {
@@ -35,6 +36,12 @@ export const metadata: Metadata = {
     description:
       "Factory-direct manufacturing, custom logo engraving, and quantity pricing for schools, colleges and corporates.",
     url: `${siteConfig.url}/bulk-corporate-orders/`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bulk & Corporate Trophy Orders Indore — Trophy House",
+    description:
+      "Factory-direct trophy, medal, badge and corporate memento supply in Indore with custom engraving and bulk quotes.",
   },
 };
 
@@ -142,9 +149,19 @@ const BULK_FAQS = [
 
 export default function BulkOrdersPage() {
   const cleanPhone = siteConfig.phones[0].replace(/\s/g, "");
+  const faqJsonLd = buildFaqJsonLd(
+    BULK_FAQS.map((item) => ({
+      question: item.title,
+      answer: typeof item.content === "string" ? item.content : "",
+    })),
+  );
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       {/* 1. EXECUTIVE HERO SECTION */}
       <section className="ink-band relative overflow-hidden text-on-ink">
         <div

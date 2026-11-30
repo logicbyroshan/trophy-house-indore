@@ -24,22 +24,22 @@ interface BadgeProps {
 }
 
 const VARIANT_MAP: Record<BadgeVariant, string> = {
-  default: "border border-line bg-surface-2 text-text",
-  gold: "border border-line-gold bg-gold-tint text-gold-strong",
+  default: "border border-line bg-surface-2/90 text-text",
+  gold: "border border-gold/35 bg-surface/92 text-gold-strong shadow-xs backdrop-blur-sm",
   success: "border border-success-border bg-success-bg text-success",
   warning: "border border-warning-border bg-warning-bg text-warning",
   error: "border border-error-border bg-error-bg text-error",
   info: "border border-info-border bg-info-bg text-info",
-  premium: "border border-gold/55 bg-ink text-gold-champagne shadow-sm",
+  premium: "border border-gold/45 bg-ink/90 text-gold-champagne shadow-xs backdrop-blur-sm",
   ink: "border border-ink/20 bg-ink text-on-ink shadow-xs",
-  surface: "border border-line bg-surface text-text shadow-xs",
-  subtle: "border border-line-soft bg-surface-2 text-subtle",
-  "on-ink": "border border-on-ink-subtle/25 bg-white/[0.05] text-on-ink-muted",
+  surface: "border border-line bg-surface/92 text-text shadow-xs backdrop-blur-sm",
+  subtle: "border border-line-soft bg-surface-2/90 text-subtle",
+  "on-ink": "border border-gold/25 bg-white/[0.06] text-gold-champagne",
 };
 
 const SIZE_MAP: Record<BadgeSize, string> = {
-  xs: "px-2.5 py-[3px] text-[0.625rem] font-semibold uppercase tracking-[0.11em]",
-  sm: "px-3 py-1 text-xs font-semibold tracking-[0.02em]",
+  xs: "px-2 py-[4px] text-[0.6875rem] font-semibold tracking-[0.03em]",
+  sm: "px-2.5 py-[5px] text-xs font-medium tracking-[0.01em]",
 };
 
 export default function Badge({
@@ -51,12 +51,12 @@ export default function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[6px] leading-none whitespace-nowrap ${VARIANT_MAP[variant]} ${SIZE_MAP[size]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[4px] leading-none whitespace-nowrap ${VARIANT_MAP[variant]} ${SIZE_MAP[size]} ${className}`}
     >
       {dot && (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-85"
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold opacity-90"
         />
       )}
       {children}

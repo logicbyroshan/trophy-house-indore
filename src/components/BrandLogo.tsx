@@ -21,6 +21,7 @@ export default function BrandLogo({
         alt=""
         width={200}
         height={200}
+        sizes="44px"
         loading="eager"
         decoding="async"
         aria-hidden="true"
@@ -39,7 +40,10 @@ export default function BrandLogo({
           TROPHY HOUSE
         </span>
         {!compact && (
-          <span className="logo-tagline mt-1 whitespace-nowrap text-[0.64rem] leading-none tracking-[0.02em] sm:text-[0.72rem]">
+          <span
+            aria-hidden="true"
+            className="logo-tagline mt-1 whitespace-nowrap text-[0.64rem] leading-none tracking-[0.02em] sm:text-[0.72rem]"
+          >
             A Mark of Quality Awards
           </span>
         )}

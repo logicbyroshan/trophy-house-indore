@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { filterAndSortProducts } from "@/lib/catalogueSearch";
+import { useInfiniteLazyGrid } from "@/lib/useInfiniteLazyGrid";
 import ProductCard, { Product } from "./ProductCard";
 import { Category } from "@/data/categories";
 import {
@@ -9,24 +10,13 @@ import {
   Select,
   FilterPills,
   EmptyState,
-  Pagination,
 } from "./ui";
 
 const QUICK_TERMS = ["Star", "Cup", "Shield", "Certificate", "Medal", "3003"];
 
 const SORT_OPTIONS = [
   { id: "relevance", label: "Relevance" },
-  { id: "price-asc", label: "Range: low to high" },
-  { id: "price-desc", label: "Range: high to low" },
   { id: "model", label: "Model number" },
-];
-
-const PRICE_RANGE_OPTIONS = [
-  { id: "all", label: "All ranges" },
-  { id: "1", label: "Entry range" },
-  { id: "2", label: "Mid range" },
-  { id: "3", label: "Upper range" },
-  { id: "4", label: "Premium range" },
 ];
 
 interface SearchClientProps {
@@ -40,9 +30,7 @@ export default function SearchClient({
 }: SearchClientProps) {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [priceRange, setPriceRange] = useState("all");
   const [sort, setSort] = useState("relevance");
-  const [limit, setLimit] = useState(24);
   const [hydrated, setHydrated] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -53,7 +41,6 @@ export default function SearchClient({
       const paramQ = params.get("q");
       if (paramQ) {
         setQuery(paramQ);
-        setLimit(24);
       }
     } catch {}
     setHydrated(true);
@@ -112,15 +99,19 @@ export default function SearchClient({
       filterAndSortProducts(products, {
         query,
         categorySlug: categoryFilter,
-        priceBand: priceRange,
         sort,
       }),
-    [products, query, categoryFilter, priceRange, sort]
+    [products, query, categoryFilter, sort]
   );
 
-  const displayed = filteredProducts.slice(0, limit);
-  const hasActiveFilters =
-    Boolean(query.trim()) || categoryFilter !== "all" || priceRange !== "all";
+  const { visibleCount, hasMore, sentinelRef } = useInfiniteLazyGrid({
+    totalCount: filteredProducts.length,
+    resetKey: `${query}|${categoryFilter}|${sort}`,
+    batchSize: 24,
+  });
+
+  const displayed = filteredProducts.slice(0, visibleCount);
+  const hasActiveFilters = Boolean(query.trim()) || categoryFilter !== "all";
   const activeCategoryLabel = categories.find(
     (c) => c.slug === categoryFilter
   )?.title;
@@ -128,9 +119,7 @@ export default function SearchClient({
   const handleReset = () => {
     setQuery("");
     setCategoryFilter("all");
-    setPriceRange("all");
     setSort("relevance");
-    setLimit(24);
     inputRef.current?.focus();
   };
 
@@ -143,10 +132,7 @@ export default function SearchClient({
             ref={inputRef}
             size="lg"
             value={query}
-            onValueChange={(val) => {
-              setQuery(val);
-              setLimit(24);
-            }}
+            onValueChange={setQuery}
             onClear={() => inputRef.current?.focus()}
             placeholder="Try “star”, “shield”, “medal” or a model number…"
             label="Search the full catalogue"
@@ -154,24 +140,10 @@ export default function SearchClient({
           />
           <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
             <Select
-              id="search-price-range"
-              label="Range"
-              value={priceRange}
-              onChange={(val) => {
-                setPriceRange(val);
-                setLimit(24);
-              }}
-              options={PRICE_RANGE_OPTIONS}
-              className="flex-1 sm:flex-none"
-            />
-            <Select
               id="search-sort"
               label="Sort"
               value={sort}
-              onChange={(val) => {
-                setSort(val);
-                setLimit(24);
-              }}
+              onChange={setSort}
               options={SORT_OPTIONS}
               className="flex-1 sm:flex-none"
             />
@@ -186,10 +158,7 @@ export default function SearchClient({
               <button
                 key={term}
                 type="button"
-                onClick={() => {
-                  setQuery(term);
-                  setLimit(24);
-                }}
+                onClick={() => setQuery(term)}
                 className="inline-flex min-h-[36px] items-center rounded-sm border border-line-soft bg-surface-2 px-3.5 py-1.5 font-medium text-muted transition hover:border-line-gold hover:bg-gold-tint hover:text-gold-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 {term}
@@ -203,10 +172,7 @@ export default function SearchClient({
       <FilterPills
         items={categoryPills}
         activeId={categoryFilter}
-        onSelect={(id) => {
-          setCategoryFilter(id);
-          setLimit(24);
-        }}
+        onSelect={setCategoryFilter}
         ariaLabel="Filter search by category"
         className="mt-5"
       />
@@ -247,7 +213,7 @@ export default function SearchClient({
       {filteredProducts.length === 0 ? (
         <EmptyState
           title="Nothing matched that search"
-          description="Try a single word like “star”, “cup” or “board”, broaden your price range, or send us a reference photo on WhatsApp — we manufacture custom pieces to order."
+          description="Try a single word like “star”, “cup” or “board”, or send us a reference photo on WhatsApp — we manufacture custom pieces to order."
           actionLabel="Reset filters"
           onAction={handleReset}
           className="mt-6"
@@ -264,12 +230,13 @@ export default function SearchClient({
             ))}
           </div>
 
-          <Pagination
-            shown={displayed.length}
-            total={filteredProducts.length}
-            step={24}
-            onLoadMore={() => setLimit((prev) => prev + 24)}
-          />
+          {hasMore && (
+            <div
+              ref={sentinelRef}
+              aria-hidden="true"
+              className="h-12 w-full"
+            />
+          )}
         </>
       )}
     </div>

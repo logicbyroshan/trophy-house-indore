@@ -74,7 +74,7 @@ export const Input = forwardRef<HTMLInputElement, FormInputProps>(
             required={required}
             aria-invalid={error ? true : undefined}
             aria-describedby={descId}
-            className={`w-full rounded-sm border bg-surface text-text shadow-xs placeholder:text-subtle transition duration-200 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-text ${
+            className={`w-full rounded-[6px] border bg-surface text-text shadow-xs placeholder:text-subtle transition duration-200 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-text ${
               INPUT_SIZES[size]
             } ${iconLeft ? "pl-10" : "pl-3.5"} ${
               iconRight ? "pr-10" : "pr-3.5"
@@ -132,7 +132,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       <div className={`relative w-full ${className}`}>
         <IconSearch
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-subtle ${
-            isLarge ? "left-5 h-5 w-5" : "left-4 h-[18px] w-[18px]"
+            isLarge ? "left-4 h-[18px] w-[18px]" : "left-3.5 h-4 w-4"
           }`}
         />
         <input
@@ -141,10 +141,10 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
           aria-label={label}
-          className={`w-full rounded-sm border border-line bg-surface text-text shadow-sm placeholder:text-subtle transition duration-200 hover:border-line-gold/80 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25 ${
+          className={`w-full rounded-[6px] border border-line bg-surface text-text shadow-xs placeholder:text-subtle transition duration-200 hover:border-line-gold/80 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 ${
             isLarge
-              ? "h-[52px] pl-14 pr-12 text-base"
-              : "h-11 pl-11 pr-10 text-sm"
+              ? "h-[48px] pl-12 pr-12 text-sm sm:text-base"
+              : "h-10 pl-10 pr-10 text-sm"
           }`}
           {...rest}
         />

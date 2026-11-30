@@ -3,19 +3,17 @@ import type { Product } from "@/components/ProductCard";
 export interface CatalogueSearchOptions {
   query?: string;
   categorySlug?: string;
-  priceBand?: string;
   sort?: string;
 }
 
 /**
- * Filters and sorts catalogue products by keyword/model number, category, price range, and sort mode.
+ * Filters and sorts catalogue products by keyword/model number, category, and sort mode.
  */
 export function filterAndSortProducts(
   products: Product[],
   {
     query = "",
     categorySlug = "all",
-    priceBand = "all",
     sort = "relevance",
   }: CatalogueSearchOptions
 ): Product[] {
@@ -23,11 +21,6 @@ export function filterAndSortProducts(
 
   if (categorySlug !== "all") {
     res = res.filter((p) => p.categorySlug === categorySlug);
-  }
-
-  if (priceBand !== "all") {
-    const band = Number(priceBand);
-    res = res.filter((p) => p.priceBand === band);
   }
 
   const q = query.trim().toLowerCase();
@@ -42,10 +35,6 @@ export function filterAndSortProducts(
   const sorted = [...res];
   if (sort === "model") {
     sorted.sort((a, b) => a.productNo - b.productNo);
-  } else if (sort === "price-asc") {
-    sorted.sort((a, b) => (a.priceBand ?? 99) - (b.priceBand ?? 99));
-  } else if (sort === "price-desc") {
-    sorted.sort((a, b) => (b.priceBand ?? -1) - (a.priceBand ?? -1));
   } else if (q) {
     sorted.sort((a, b) => {
       const score = (p: Product) => {

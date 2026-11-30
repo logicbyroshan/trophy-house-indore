@@ -41,33 +41,33 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-ink text-on-ink font-semibold shadow-sm hover:bg-ink-2 active:scale-[0.985]",
+    "bg-ink text-on-ink font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(13,25,43,0.18)] hover:bg-ink-2 active:scale-[0.985]",
   secondary:
-    "border border-line bg-surface text-text font-semibold shadow-sm hover:border-line-gold hover:bg-surface-2 active:scale-[0.985]",
+    "border border-line bg-surface text-text font-semibold shadow-xs hover:border-line-gold hover:bg-surface-2 hover:shadow-sm active:scale-[0.985]",
   outline:
     "border border-line-gold bg-transparent text-gold-strong font-semibold hover:bg-gold-tint hover:border-gold active:scale-[0.985]",
   ghost:
     "text-muted font-medium hover:bg-surface-2 hover:text-text active:scale-[0.985]",
   gold:
-    "bg-gold-foil text-ink-deep font-semibold border border-gold-champagne/40 hover:brightness-[1.03] active:scale-[0.985]",
+    "bg-gold-foil text-ink-deep font-semibold border border-gold-champagne/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_6px_rgba(133,90,24,0.2)] hover:brightness-[1.03] active:scale-[0.985]",
   destructive:
     "bg-error-solid text-white font-semibold shadow-sm hover:bg-error-hover active:scale-[0.985]",
   whatsapp:
-    "bg-whatsapp text-white font-semibold shadow-sm hover:bg-whatsapp-hover active:scale-[0.985]",
+    "bg-whatsapp border border-whatsapp-hover/35 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_6px_rgba(21,115,58,0.22)] hover:bg-whatsapp-hover active:scale-[0.985]",
   tertiary:
-    "border border-line-gold bg-gold-tint text-gold-strong font-semibold hover:border-gold active:scale-[0.985]",
+    "border border-line-gold/80 bg-gold-tint/70 text-gold-strong font-semibold hover:border-gold hover:bg-gold-tint active:scale-[0.985]",
   "on-ink-outline":
-    "border border-on-ink-subtle/35 bg-white/[0.03] text-on-ink font-semibold hover:border-gold-bright/70 hover:bg-white/[0.08] active:scale-[0.985]",
+    "border border-on-ink-subtle/35 bg-white/[0.04] text-on-ink font-semibold hover:border-gold-bright/70 hover:bg-white/[0.09] active:scale-[0.985]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "min-h-[36px] px-3.5 py-2 text-xs gap-1.5",
-  md: "min-h-[44px] px-4 py-2.5 text-sm gap-2 sm:px-5",
-  lg: "min-h-[52px] px-5 py-3 text-[0.95rem] gap-2.5 sm:px-7",
+  md: "min-h-[42px] px-4 py-2 text-sm gap-2 sm:px-5",
+  lg: "min-h-[50px] px-5 py-3 text-[0.95rem] gap-2.5 sm:px-7",
 };
 
 const BASE_CLASSES =
-  "group relative inline-flex items-center justify-center overflow-hidden rounded-sm text-center leading-snug transition duration-300 ease-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50";
+  "group relative inline-flex items-center justify-center overflow-hidden rounded-[6px] text-center leading-snug transition duration-200 ease-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50";
 
 function Spinner() {
   return (

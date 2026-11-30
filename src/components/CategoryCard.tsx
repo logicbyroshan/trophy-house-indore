@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { Category } from "@/data/categories";
 import ProtectedImage from "./ProtectedImage";
-import { Badge } from "./ui";
 import { IconArrowRight } from "./Icons";
 
 interface CategoryCardProps {
@@ -17,22 +16,17 @@ export default function CategoryCard({
   return (
     <Link
       href={`/${category.slug}/`}
-      className="card-lift group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      className="card-lift group relative flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
     >
       {/* Museum Plinth Stage */}
       <div className="plinth relative aspect-[5/4] w-full overflow-hidden">
-        <div className="absolute right-2.5 top-2.5 z-10 sm:right-3.5 sm:top-3.5">
-          <Badge variant="gold" size="xs" className="nums">
-            {category.count} designs
-          </Badge>
-        </div>
-
         <ProtectedImage
           src={`https://ik.imagekit.io/trophyhouseindore/products/${category.featuredImage}`}
-          alt=""
+          alt={`${category.title} — customized trophies and awards in Indore`}
           fill
           priority={priority}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+          quality={75}
+          sizes="(max-width: 640px) 170px, (max-width: 1024px) 240px, 320px"
           className="object-contain p-5 sm:p-8"
         />
 
@@ -52,7 +46,7 @@ export default function CategoryCard({
           </div>
           <span
             aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line-soft bg-surface-2 text-subtle transition duration-300 group-hover:border-line-gold group-hover:bg-gold-tint group-hover:text-gold-strong"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-line-soft bg-surface-2 text-subtle transition duration-300 group-hover:border-line-gold group-hover:bg-gold-tint group-hover:text-gold-strong"
           >
             <IconArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
           </span>

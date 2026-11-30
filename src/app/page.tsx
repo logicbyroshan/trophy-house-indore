@@ -6,11 +6,9 @@ import { CATEGORIES } from "@/data/categories";
 import { siteConfig, whatsappLink } from "@/data/siteConfig";
 import ProductCard, { Product } from "@/components/ProductCard";
 import CategoryCard from "@/components/CategoryCard";
-import HomeCatalogueSearch from "@/components/HomeCatalogueSearch";
 import ProtectedImage from "@/components/ProtectedImage";
 import {
   Button,
-  Badge,
   Card,
   Container,
   Heading,
@@ -161,15 +159,15 @@ export default function HomePage() {
 
             {/* Right Hero Trophy Showcase */}
             <div className="relative flex justify-center lg:col-span-6 lg:justify-end">
-              <div className="relative aspect-[1183/1245] w-full max-w-[23rem] sm:max-w-[28rem] lg:h-[min(70svh,41rem)] lg:w-auto lg:max-w-full">
+              <div className="relative aspect-[1183/1245] w-full max-w-[19rem] sm:max-w-[27.5rem] lg:h-[min(70svh,41rem)] lg:w-auto lg:max-w-full">
                 <ProtectedImage
-                  src="/images/hero-awards.png"
+                  src="/images/hero-awards.webp"
                   alt="Trophy House Indore — gold cup, star trophy, crystal award, certificate frame, medal and lapel badge"
                   fill
                   priority
-                  quality={90}
-                  sizes="(max-width: 640px) 368px, (max-width: 1024px) 448px, 620px"
-                  className="object-contain object-center drop-shadow-2xl"
+                  quality={70}
+                  sizes="(max-width: 640px) 304px, (max-width: 1024px) 440px, 600px"
+                  className="object-contain object-center"
                 />
               </div>
             </div>
@@ -280,17 +278,6 @@ export default function HomePage() {
               quantity pricing. Tell us the occasion and the numbers, and
               we&apos;ll quote you directly.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Badge variant="on-ink" size="sm">
-                Schools &amp; Colleges
-              </Badge>
-              <Badge variant="on-ink" size="sm">
-                Corporate Recognition
-              </Badge>
-              <Badge variant="on-ink" size="sm">
-                Sports Tournaments
-              </Badge>
-            </div>
           </div>
 
           {/* Elevated Conversion Card */}
@@ -344,12 +331,31 @@ export default function HomePage() {
         </div>
       </Section>
 
-      {/* 6. FEATURED PIECES + INTEGRATED CATALOGUE SEARCH */}
+      {/* 6. FEATURED PIECES */}
       <Section tone="default">
-        <HomeCatalogueSearch
-          allProducts={allProducts}
-          featuredPieces={featuredPieces}
+        <SectionHeader
+          eyebrow="Handpicked"
+          title="Featured pieces"
+          action={
+            <Button
+              href="/search/"
+              variant="secondary"
+              size="sm"
+              iconRight={<IconArrowRight className="h-3.5 w-3.5" />}
+            >
+              Explore full catalogue
+            </Button>
+          }
         />
+
+        <div className="mt-9 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:mt-11 lg:grid-cols-4 lg:gap-5">
+          {featuredPieces.map((product) => (
+            <ProductCard
+              key={`${product.categorySlug}/${product.slug}`}
+              product={product}
+            />
+          ))}
+        </div>
       </Section>
 
       {/* 7. THREE SHOWROOMS & FACTORY IN INDORE */}
@@ -373,9 +379,9 @@ export default function HomePage() {
                     0{idx + 1}
                   </span>
                   {showroom.tag && (
-                    <Badge variant="gold" size="xs">
+                    <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-subtle">
                       {showroom.tag}
-                    </Badge>
+                    </span>
                   )}
                 </div>
                 <Heading as="h3" variant="h3" className="mt-3 text-text">
@@ -385,21 +391,21 @@ export default function HomePage() {
                   {showroom.address}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line-soft pt-4">
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-line-soft pt-3.5">
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                     showroom.address
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-strong transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  className="inline-flex min-h-[28px] items-center gap-1.5 py-1 text-xs font-semibold text-gold-strong transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
                   <IconMapPin className="h-3.5 w-3.5" />
                   Get directions →
                 </a>
                 <a
                   href={`tel:${cleanPhone}`}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-subtle transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  className="inline-flex min-h-[28px] items-center gap-1 py-1 text-xs font-medium text-subtle transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
                   <IconPhone className="h-3.5 w-3.5 text-gold-strong" />
                   Call
@@ -434,6 +440,56 @@ export default function HomePage() {
             {siteConfig.email}
           </a>
         </Card>
+
+        {/* Indore & Serviceable Madhya Pradesh Quick Directory */}
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-line bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs leading-relaxed text-muted">
+            <strong className="font-semibold text-text">
+              Serviceable across Indore &amp; MP:
+            </strong>{" "}
+            Supplying schools, colleges, tournaments and corporates in Indore,
+            Dewas, Ujjain, Pithampur, Mhow, Dhar, Khargone, Khandwa, Shajapur,
+            Ratlam &amp; Bhopal.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
+            <Link
+              href="/trophy-manufacturer-indore/"
+              className="inline-flex min-h-[28px] items-center py-0.5 text-gold-strong transition hover:text-text"
+            >
+              Trophy Manufacturer Indore
+            </Link>
+            <Link
+              href="/corporate-awards-indore/"
+              className="inline-flex min-h-[28px] items-center py-0.5 text-gold-strong transition hover:text-text"
+            >
+              Corporate Awards
+            </Link>
+            <Link
+              href="/sports-trophies-medals-indore/"
+              className="inline-flex min-h-[28px] items-center py-0.5 text-gold-strong transition hover:text-text"
+            >
+              Sports &amp; Medals
+            </Link>
+            <Link
+              href="/certificates/"
+              className="inline-flex min-h-[28px] items-center py-0.5 text-gold-strong transition hover:text-text"
+            >
+              Certificates
+            </Link>
+            <Link
+              href="/mementos-plaques-shields/"
+              className="inline-flex min-h-[28px] items-center py-0.5 text-gold-strong transition hover:text-text"
+            >
+              Mementos &amp; Shields
+            </Link>
+            <Link
+              href="/guides/"
+              className="inline-flex min-h-[28px] items-center py-0.5 text-gold-strong transition hover:text-text"
+            >
+              Buyer Guides
+            </Link>
+          </div>
+        </div>
       </Section>
     </>
   );

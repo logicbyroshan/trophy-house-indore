@@ -56,7 +56,11 @@ export default function Dropdown({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-11 items-center gap-2 rounded-sm border border-line bg-surface px-4 text-sm font-medium text-text shadow-sm transition hover:border-line-gold hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        className={`inline-flex h-10 items-center gap-2 rounded-[6px] border bg-surface px-3.5 text-sm font-medium text-text shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+          open
+            ? "border-gold ring-2 ring-gold/20"
+            : "border-line hover:border-line-gold hover:bg-surface-2/60"
+        }`}
       >
         <span>{label}</span>
         <IconChevronDown
@@ -70,7 +74,7 @@ export default function Dropdown({
         <div
           id={menuId}
           role="menu"
-          className={`animate-scale-in absolute z-[55] mt-2 min-w-[13rem] overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-lg ${
+          className={`animate-scale-in absolute z-[55] mt-1.5 min-w-[13rem] overflow-hidden rounded-md border border-line-gold/45 bg-surface/95 p-1.5 shadow-lg backdrop-blur-xl ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >

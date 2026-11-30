@@ -9,11 +9,11 @@ import {
   displayName,
   productImageUrl,
 } from "@/data/siteConfig";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import { buildCollectionPageJsonLd } from "@/lib/seo";
 import CategoryGrid from "@/components/CategoryGrid";
 import ProtectedImage from "@/components/ProtectedImage";
 import { Product } from "@/components/ProductCard";
-import { Badge, Container, Heading } from "@/components/ui";
+import { Container, Heading } from "@/components/ui";
 import { IconArrowRight } from "@/components/Icons";
 
 const allProducts = productsData as Product[];
@@ -59,8 +59,16 @@ export async function generateMetadata({
           url: `https://ik.imagekit.io/trophyhouseindore/products/${category.featuredImage}?tr=f-auto,q-85,w-1000`,
           width: 1000,
           height: 1000,
-          alt: category.title,
+          alt: `${category.title} — Trophy House Indore`,
         },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${category.title} — Trophy House Indore`,
+      description: category.description,
+      images: [
+        `https://ik.imagekit.io/trophyhouseindore/products/${category.featuredImage}?tr=f-auto,q-85,w-1000`,
       ],
     },
   };
@@ -86,128 +94,122 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     ? displayName(featuredSpecimen)
     : category.title;
 
+  const collectionJsonLd = buildCollectionPageJsonLd({
+    name: `${category.title} — Trophy House Indore`,
+    description: category.description,
+    url: `${siteConfig.url}/${category.slug}/`,
+    items: categoryProducts.slice(0, 12).map((p) => ({
+      name: displayName(p),
+      url: `${siteConfig.url}/${p.categorySlug}/${p.slug}/`,
+      image: productImageUrl(p, { width: 800, quality: 80 }),
+    })),
+  });
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       {/* Editorial Category Showcase Header Band */}
-      <section className="relative border-b border-line bg-bg-alt">
+      <section className="ink-band relative overflow-hidden text-on-ink">
         <div
           aria-hidden="true"
-          className="hairline-gold pointer-events-none absolute inset-x-0 top-0 h-px opacity-80"
+          className="hairline-gold pointer-events-none absolute inset-x-0 top-0 h-px opacity-85"
         />
-        <Container className="py-8 md:py-12">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: category.title },
-            ]}
-          />
-
-          <div className="mt-5 grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-8">
+        <Container className="py-8 md:py-11">
+          <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-3">
-                <p className="eyebrow flex items-center gap-2.5 text-gold-strong">
+                <p className="eyebrow flex items-center gap-2.5 text-gold-bright">
                   <span
                     aria-hidden="true"
-                    className="h-px w-7 bg-gradient-to-r from-gold to-gold-strong/40"
+                    className="h-px w-7 bg-gradient-to-r from-gold-bright to-gold/30"
                   />
                   Catalogue family
                 </p>
-                <Badge variant="gold" size="xs" className="nums">
-                  {categoryProducts.length} designs
-                </Badge>
+                <span className="nums text-xs font-medium text-on-ink-subtle">
+                  · {categoryProducts.length} designs
+                </span>
               </div>
 
               <Heading
                 as="h1"
                 variant="display"
-                className="mt-3 text-text"
+                className="mt-3 text-on-ink"
               >
                 {category.title}
               </Heading>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-subtle">
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-on-ink-muted">
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold-bright" />
                   Custom engraving available
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold-bright" />
                   Quantity pricing on enquiry
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold-bright" />
                   Samples at 3 Indore showrooms
                 </span>
               </div>
             </div>
 
-            {/* Featured Category Specimen Mini-Pedestal (Desktop) */}
+            {/* Featured Category Showcase Product */}
             {featuredSpecimen && (
-              <div className="hidden lg:col-span-4 lg:block">
+              <div className="lg:col-span-5">
                 <Link
                   href={`/${featuredSpecimen.categorySlug}/${featuredSpecimen.slug}/`}
-                  className="group flex items-center gap-4 rounded-xl border border-line bg-surface p-3.5 shadow-sm transition duration-300 hover:border-line-gold hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  className="card-lift group flex items-stretch overflow-hidden rounded-lg border border-gold/35 bg-surface text-text shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
-                  <div className="plinth relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-line-soft">
+                  <div className="plinth relative aspect-[4/3] w-40 shrink-0 overflow-hidden border-r border-line-soft sm:w-48">
                     <ProtectedImage
                       src={productImageUrl(featuredSpecimen, {
-                        width: 240,
-                        quality: 80,
+                        width: 440,
+                        quality: 85,
                       })}
                       alt={featuredTitle}
-                      sizes="96px"
-                      className="object-contain p-2"
+                      priority
+                      sizes="(max-width: 640px) 160px, 192px"
+                      className="object-contain p-2 sm:p-3"
                     />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold-strong">
-                      Featured specimen
-                    </p>
-                    <p className="clamp-2 mt-1 font-display text-sm font-semibold leading-snug text-text transition-colors group-hover:text-gold-strong">
-                      {featuredTitle}
-                    </p>
-                    <p className="nums mt-1 inline-flex items-center gap-1 text-xs text-subtle">
-                      Model {featuredSpecimen.productNo}
-                      <IconArrowRight className="h-3 w-3 text-gold-strong transition-transform group-hover:translate-x-0.5" />
-                    </p>
+                  <div className="flex min-w-0 flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold-strong">
+                        Featured design
+                      </p>
+                      <p className="clamp-2 mt-1.5 font-display text-base font-semibold leading-snug text-text transition-colors group-hover:text-gold-strong sm:text-lg">
+                        {featuredTitle}
+                      </p>
+                      <p className="nums mt-1 text-xs text-subtle">
+                        Model {featuredSpecimen.productNo}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-strong">
+                      <span>View design</span>
+                      <IconArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
                 </Link>
               </div>
             )}
           </div>
         </Container>
+        <div
+          aria-hidden="true"
+          className="hairline-gold pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-55"
+        />
       </section>
 
       {/* Product Grid & Sticky Discovery Controls */}
-      <Container className="py-8 md:py-10">
+      <Container className="pb-14 pt-4 md:pb-16 md:pt-5">
         <CategoryGrid
           products={categoryProducts}
           categoryTitle={category.title}
         />
-
-        {/* Sibling Award Families Discovery Strip */}
-        <section
-          aria-label="Other award families"
-          className="mt-16 border-t border-line pt-10"
-        >
-          <p className="eyebrow text-subtle">Explore other families</p>
-          <div className="mt-4 grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-            {CATEGORIES.filter((c) => c.slug !== category.slug).map((other) => (
-              <Link
-                key={other.slug}
-                href={`/${other.slug}/`}
-                className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-text shadow-xs transition duration-200 hover:border-line-gold hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-              >
-                <span className="truncate transition-colors group-hover:text-gold-strong">
-                  {other.title}
-                </span>
-                <span className="nums shrink-0 text-xs text-subtle">
-                  {other.count}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
       </Container>
     </>
   );

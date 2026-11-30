@@ -9,18 +9,26 @@ export default function MobileBottomBar() {
   const lastYRef = useRef(0);
 
   useEffect(() => {
+    let rafId = 0;
     const handleScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY > 180 && currentY > lastYRef.current + 12) {
-        setHidden(true);
-      } else if (currentY < lastYRef.current - 12 || currentY < 100) {
-        setHidden(false);
-      }
-      lastYRef.current = currentY;
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const currentY = window.scrollY;
+        if (currentY > 180 && currentY > lastYRef.current + 12) {
+          setHidden(true);
+        } else if (currentY < lastYRef.current - 12 || currentY < 100) {
+          setHidden(false);
+        }
+        lastYRef.current = currentY;
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   const cleanPhone = siteConfig.phones[0].replace(/\s/g, "");

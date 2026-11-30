@@ -5,8 +5,10 @@ import "@/styles/globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileBottomBar from "@/components/MobileBottomBar";
+import WebVitalsReporter from "@/components/WebVitalsReporter";
 import { ToastProvider } from "@/components/ui";
 import { siteConfig } from "@/data/siteConfig";
+import { buildLocalBusinessJsonLd } from "@/lib/seo";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -33,12 +35,16 @@ export const metadata: Metadata = {
     "Manufacturer and supplier of wood, acrylic, ABS and metal trophies, medals, badges and mementoes. Three showrooms in Indore and Sanwer Road factory.",
   keywords: [
     "Trophy House Indore",
-    "Trophy manufacturer Indore",
+    "Trophy manufacturer in Indore",
+    "Trophy shop in Indore",
+    "Trophy supplier in Indore",
     "Wooden trophies Indore",
-    "Acrylic awards Indore",
-    "Metal cups Indore",
-    "Medals Indore",
-    "Badges manufacturer Indore",
+    "Acrylic trophies Indore",
+    "Metal trophies Indore",
+    "Sports medals Indore",
+    "Customized badges Indore",
+    "Certificate printing Indore",
+    "Mementos and plaques Indore",
     "Corporate awards Indore",
   ],
   authors: [{ name: "Trophy House Indore" }],
@@ -85,56 +91,7 @@ export const metadata: Metadata = {
   },
 };
 
-const localBusinessJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: "Trophy House",
-  alternateName: "Trophy House Indore",
-  image: `${siteConfig.url}/logo.png`,
-  url: siteConfig.url,
-  telephone: siteConfig.phones[0],
-  email: siteConfig.email,
-  priceRange: "₹₹",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "166, Usha Nagar Extn.",
-    addressLocality: "Indore",
-    addressRegion: "Madhya Pradesh",
-    postalCode: "452009",
-    addressCountry: "IN",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: "22.7001",
-    longitude: "75.8333",
-  },
-  department: [
-    {
-      "@type": "LocalBusiness",
-      name: "Trophy House — Jawahar Marg Showroom",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "74, Jawahar Marg, Nandlal Pura Square",
-        addressLocality: "Indore",
-        addressRegion: "Madhya Pradesh",
-        addressCountry: "IN",
-      },
-      telephone: siteConfig.phones[0],
-    },
-    {
-      "@type": "LocalBusiness",
-      name: "Trophy House — Sanwer Road Factory & Showroom",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "149, Sector - D2, Sanwer Road, Industrial Area",
-        addressLocality: "Indore",
-        addressRegion: "Madhya Pradesh",
-        addressCountry: "IN",
-      },
-      telephone: siteConfig.phones[1],
-    },
-  ],
-};
+const localBusinessJsonLd = buildLocalBusinessJsonLd();
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
@@ -199,6 +156,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <MobileBottomBar />
+          <WebVitalsReporter />
         </ToastProvider>
 
         {/* Google Analytics 4 */}

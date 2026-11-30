@@ -32,8 +32,8 @@ export default function ProtectedImage({
   height,
   priority = false,
   className = "",
-  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
-  quality = 80,
+  sizes = "(max-width: 640px) 170px, (max-width: 1024px) 320px, 340px",
+  quality = 75,
 }: ProtectedImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -69,6 +69,9 @@ export default function ProtectedImage({
         width={width}
         height={height}
         priority={priority}
+        preload={priority}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
         fetchPriority={priority ? "high" : undefined}
         quality={quality}
         sizes={sizes}

@@ -32,17 +32,28 @@ export default function Header() {
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
+    let rafId = 0;
+    let lastH = -1;
     const syncHeight = () => {
-      document.documentElement.style.setProperty(
-        "--header-h",
-        `${Math.round(el.getBoundingClientRect().height)}px`
-      );
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const h = Math.round(el.getBoundingClientRect().height);
+        if (h !== lastH) {
+          lastH = h;
+          document.documentElement.style.setProperty("--header-h", `${h}px`);
+        }
+      });
     };
     syncHeight();
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === "undefined") {
+      return () => cancelAnimationFrame(rafId);
+    }
     const ro = new ResizeObserver(syncHeight);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -119,7 +130,7 @@ export default function Header() {
         <div className="mx-auto flex max-w-shell items-center gap-2 px-3.5 py-3 sm:gap-3 sm:px-6 lg:px-8">
           <Link
             href="/"
-            aria-label="TROPHY HOUSE — Quality Awards Home"
+            aria-label="TROPHY HOUSE — Home"
             className="mr-auto shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             <BrandLogo />
@@ -130,18 +141,18 @@ export default function Header() {
             <ThemeToggle />
           </div>
 
-        {/* Phone Action */}
+        {/* Phone Action (shown below lg where top utility bar is hidden, avoiding duplicate phone number on desktop) */}
         <Button
           href={`tel:${cleanPhone}`}
           variant="secondary"
           size="md"
           iconLeft={<IconPhone className="h-4 w-4 text-gold-strong" />}
-          className="nums hidden h-10 px-4 md:inline-flex lg:hidden xl:inline-flex"
+          className="nums hidden h-10 px-4 md:inline-flex lg:hidden"
         >
           {siteConfig.phones[0]}
         </Button>
 
-        {/* Primary WhatsApp Enquire CTA */}
+        {/* Primary WhatsApp Enquire CTA (subtly highlighted) */}
         <Button
           href={whatsappLink(
             "Hi Trophy House, I'd like to enquire about your trophies."
@@ -149,9 +160,9 @@ export default function Header() {
           variant="whatsapp"
           size="md"
           iconLeft={<IconWhatsApp className="h-4 w-4" />}
-          className="hidden h-10 px-5 md:inline-flex"
+          className="hidden h-10 px-5 border-whatsapp-bright/40 ring-2 ring-whatsapp/25 shadow-[0_2px_14px_-2px_rgba(27,135,70,0.5)] hover:brightness-105 hover:shadow-[0_4px_18px_-2px_rgba(27,135,70,0.65)] md:inline-flex"
         >
-          Enquire
+          WhatsApp
         </Button>
 
         {/* Mobile Menu Trigger */}

@@ -8,12 +8,11 @@ import {
   siteConfig,
   productImageUrl,
   displayName,
-  bandLabel,
 } from "@/data/siteConfig";
+import { buildProductJsonLd } from "@/lib/seo";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductGallery from "@/components/ProductGallery";
 import ProductActions from "@/components/ProductActions";
-import PriceBand from "@/components/PriceBand";
 import ProductCard, { Product } from "@/components/ProductCard";
 import {
   Accordion,
@@ -81,9 +80,15 @@ export async function generateMetadata({
           url: imgUrl,
           width: 1000,
           height: 1000,
-          alt: title,
+          alt: `${title} — Model ${product.productNo} ${product.category} in Indore`,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: desc,
+      images: [imgUrl],
     },
   };
 }
@@ -118,34 +123,16 @@ export default async function ProductDetailPage({
     }
   }
 
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: title,
-    image: [imgUrl],
-    description: `Model ${product.productNo} ${product.category} by Trophy House Indore. Engraved and supplied in quantity.`,
-    sku: `TH-${product.productNo}`,
-    mpn: String(product.productNo),
-    brand: {
-      "@type": "Brand",
-      name: siteConfig.name,
-    },
-    offers: {
-      "@type": "Offer",
-      url: `${siteConfig.url}/${product.categorySlug}/${product.slug}/`,
-      priceCurrency: "INR",
-      itemCondition: "https://schema.org/NewCondition",
-      seller: {
-        "@type": "Organization",
-        name: siteConfig.name,
-      },
-    },
-  };
+  const productJsonLd = buildProductJsonLd(product, imgUrl);
 
   const specRows = [
     { label: "Model Number", value: `#${product.productNo}`, nums: true },
     { label: "Category", value: categoryTitle, nums: false },
-    { label: "Price Indicator", value: bandLabel(product.priceBand), nums: false },
+    {
+      label: "Pricing",
+      value: "Quoted on enquiry · quantity pricing available",
+      nums: false,
+    },
     ...(product.sizes && product.sizes.length > 0
       ? [{ label: "Sizes", value: product.sizes.join(" · "), nums: true }]
       : []),
@@ -232,14 +219,14 @@ export default async function ProductDetailPage({
               Model {product.productNo}
             </p>
 
-            {/* Indicative Price Band */}
+            {/* Enquiry Pricing */}
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-5">
-              <PriceBand band={product.priceBand} size="lg" showTooltip />
+              <span className="inline-flex min-h-[20px] items-center text-sm font-semibold leading-none text-gold-strong">
+                Price on enquiry
+              </span>
               <span className="inline-flex items-center gap-1.5 text-xs text-subtle">
                 <IconInfo className="h-3.5 w-3.5 shrink-0 text-gold-strong" />
-                {product.priceBand !== null
-                  ? "Indicative range · exact rate quoted on enquiry"
-                  : "Exact rate quoted on enquiry · quantity pricing available"}
+                Exact rate quoted on enquiry · quantity pricing available
               </span>
             </div>
 

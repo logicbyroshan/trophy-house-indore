@@ -54,7 +54,7 @@ export default function IconButton({
       title={rest.title ?? label}
       disabled={rest.disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex shrink-0 items-center justify-center rounded-sm transition duration-200 ease-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-95 disabled:pointer-events-none disabled:opacity-50 ${SIZE_MAP[size]} ${TONE_MAP[tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-[6px] transition duration-200 ease-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-95 disabled:pointer-events-none disabled:opacity-50 ${SIZE_MAP[size]} ${TONE_MAP[tone]} ${className}`}
       {...rest}
     >
       {loading ? (

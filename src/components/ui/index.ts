@@ -32,11 +32,11 @@ export type { AccordionItem } from "./Accordion";
 export { default as Modal } from "./Modal";
 export { default as Dropdown } from "./Dropdown";
 export type { DropdownItem } from "./Dropdown";
+export { default as DatePicker, formatDisplayDate } from "./DatePicker";
 export { default as Tooltip } from "./Tooltip";
 export { ToastProvider, useToast } from "./Toast";
 export type { ToastVariant } from "./Toast";
 export { default as EmptyState } from "./EmptyState";
-export { default as Pagination } from "./Pagination";
 export {
   default as Skeleton,
   ProductCardSkeleton,

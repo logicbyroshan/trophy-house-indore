@@ -6,7 +6,7 @@ import { siteConfig } from "@/data/siteConfig";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SearchClient from "@/components/SearchClient";
 import { Product } from "@/components/ProductCard";
-import { Badge, Container, Heading } from "@/components/ui";
+import { Container, Heading } from "@/components/ui";
 
 const allProducts = productsData as Product[];
 
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   title: "Search 526 Designs",
   description:
     "Search trophies, medals, badges and mementoes across all six Trophy House Indore categories. Filter by material or keyword.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   alternates: {
     canonical: `${siteConfig.url}/search/`,
   },
@@ -50,16 +54,16 @@ export default function SearchPage() {
                   />
                   Full catalogue
                 </p>
-                <Badge variant="gold" size="sm" className="nums">
-                  {allProducts.length} designs · {CATEGORIES.length} families
-                </Badge>
+                <span className="nums text-xs font-medium text-subtle">
+                  · {allProducts.length} designs · {CATEGORIES.length} families
+                </span>
               </div>
               <Heading as="h1" variant="h1" className="mt-3">
                 Search the catalogue
               </Heading>
               <p className="mt-2.5 max-w-2xl text-body-lg text-muted">
                 Search {allProducts.length} designs across wood, acrylic, ABS,
-                metal, medals and badges by name, style, price range or model
+                metal, medals and badges by name, style, category or model
                 number.
               </p>
             </div>

@@ -1,10 +1,47 @@
 import React from "react";
 import Link from "next/link";
+import productsData from "@/data/products.json";
 import { CATEGORIES } from "@/data/categories";
 import { siteConfig, whatsappLink } from "@/data/siteConfig";
 import BrandLogo from "./BrandLogo";
-import { Badge, Button } from "./ui";
+import { Button } from "./ui";
+import type { Product } from "./ProductCard";
 import { IconMapPin, IconPhone, IconMail, IconWhatsApp } from "./Icons";
+
+const POPULAR_SEARCH_KEYWORDS: Array<{ label: string; href: string }> = [
+  { label: "Trophy Manufacturer Indore", href: "/trophy-manufacturer-indore/" },
+  { label: "Wooden Trophies Indore", href: "/wood-trophies/" },
+  { label: "Acrylic Trophies", href: "/acrylic-trophies/" },
+  { label: "ABS Metallic Trophies", href: "/abs-trophies/" },
+  { label: "Metal Championship Cups", href: "/metal-trophies/" },
+  { label: "Sports & Marathon Medals", href: "/sports-trophies-medals-indore/" },
+  { label: "Pin & Magnetic Name Badges", href: "/badges/" },
+  { label: "Corporate Recognition Awards", href: "/corporate-awards-indore/" },
+  { label: "Certificates & Framed Plaques", href: "/certificates/" },
+  { label: "Mementoes, Plaques & Shields", href: "/mementos-plaques-shields/" },
+  { label: "Star Trophies", href: "/search/?q=star" },
+  { label: "School Annual Day Trophies", href: "/bulk-corporate-orders/" },
+  { label: "Trophy & Medal Buying Guides", href: "/guides/" },
+  { label: "College Fest & Sports Trophies", href: "/search/?q=cup" },
+  { label: "Sanwer Road Trophy Manufacturer", href: "/trophy-manufacturer-indore/" },
+];
+
+const allProducts = productsData as Product[];
+
+const UNIQUE_NAMED_PRODUCTS: Product[] = (() => {
+  const seen = new Set<string>();
+  const list: Product[] = [];
+  for (const p of allProducts) {
+    const clean = p.name?.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      list.push(p);
+    }
+  }
+  return list;
+})();
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -33,41 +70,29 @@ export default function Footer() {
               Trophy, medal and memento manufacturers in Indore. Three showrooms
               across the city and our own manufacturing facility on Sanwer Road.
             </p>
-
-            <div className="mt-6 flex flex-wrap gap-1.5">
-              {[
-                "Wood & MDF",
-                "Acrylic",
-                "ABS Metallic",
-                "Metal Cups",
-                "Medals",
-                "Badges",
-              ].map((tag) => (
-                <Badge key={tag} variant="on-ink" size="sm">
-                  {tag}
-                </Badge>
-              ))}
-            </div>
           </div>
 
-          {/* Catalogue Links Column */}
+          {/* Categories Links Column */}
           <div className="lg:col-span-2">
-            <h2 className="eyebrow text-gold-bright">Catalogue</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <h2 className="eyebrow text-gold-bright">Categories</h2>
+            <ul className="mt-3 space-y-1 text-sm">
               {CATEGORIES.map((cat) => (
                 <li key={cat.slug}>
                   <Link
                     href={`/${cat.slug}/`}
-                    className="text-on-ink-muted transition hover:text-gold-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    className="flex min-h-[28px] items-center justify-between gap-2 py-0.5 text-on-ink-muted transition hover:text-gold-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
-                    {cat.title}
+                    <span>{cat.title}</span>
+                    <span className="nums text-xs text-on-ink-subtle">
+                      {cat.count}
+                    </span>
                   </Link>
                 </li>
               ))}
               <li className="pt-1">
                 <Link
                   href="/bulk-corporate-orders/"
-                  className="font-semibold text-gold-bright transition hover:text-gold-champagne"
+                  className="inline-flex min-h-[28px] items-center py-0.5 font-semibold text-gold-bright transition hover:text-gold-champagne"
                 >
                   Bulk Orders →
                 </Link>
@@ -75,9 +100,25 @@ export default function Footer() {
               <li>
                 <Link
                   href="/search/"
-                  className="text-on-ink-subtle transition hover:text-gold-bright"
+                  className="inline-flex min-h-[28px] items-center py-0.5 text-on-ink-subtle transition hover:text-gold-bright"
                 >
                   Search all 526 designs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/trophy-manufacturer-indore/"
+                  className="inline-flex min-h-[28px] items-center py-0.5 text-on-ink-subtle transition hover:text-gold-bright"
+                >
+                  Indore Trophy Hub
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/"
+                  className="inline-flex min-h-[28px] items-center py-0.5 text-on-ink-subtle transition hover:text-gold-bright"
+                >
+                  Buyer Guides
                 </Link>
               </li>
             </ul>
@@ -176,8 +217,43 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Popular Search Keywords & Product Names Directory */}
+        <div className="mt-10 border-t border-on-ink-subtle/15 pt-8">
+          <p className="eyebrow text-gold-bright">Popular searches &amp; keywords</p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-ink-muted">
+            {POPULAR_SEARCH_KEYWORDS.map((kw) => (
+              <Link
+                key={kw.label}
+                href={kw.href}
+                prefetch={false}
+                className="inline-flex min-h-[26px] items-center py-0.5 transition hover:text-gold-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                {kw.label}
+              </Link>
+            ))}
+          </div>
+
+          <details className="mt-5 rounded-md border border-on-ink-subtle/15 bg-white/[0.02] px-4 py-3">
+            <summary className="cursor-pointer select-none text-xs font-semibold tracking-wide text-on-ink-muted transition hover:text-gold-bright focus-visible:outline-none">
+              All product names &amp; designs ({UNIQUE_NAMED_PRODUCTS.length} models)
+            </summary>
+            <div className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 border-t border-on-ink-subtle/15 pt-3 text-[11px] leading-relaxed text-on-ink-subtle">
+              {UNIQUE_NAMED_PRODUCTS.map((p) => (
+                <Link
+                  key={`${p.categorySlug}/${p.slug}`}
+                  href={`/${p.categorySlug}/${p.slug}/`}
+                  prefetch={false}
+                  className="inline-flex min-h-[26px] items-center py-0.5 transition hover:text-gold-bright"
+                >
+                  {p.name}
+                </Link>
+              ))}
+            </div>
+          </details>
+        </div>
+
         {/* Bottom Copyright Row */}
-        <div className="mt-12 flex flex-col items-center gap-3 border-t border-on-ink-subtle/20 pt-6 text-xs text-on-ink-subtle sm:flex-row sm:justify-between">
+        <div className="mt-8 flex flex-col items-center gap-3 border-t border-on-ink-subtle/20 pt-6 text-xs text-on-ink-subtle sm:flex-row sm:justify-between">
           <p>© {currentYear} Trophy House Indore. All rights reserved.</p>
           <p>
             Pricing shared on enquiry · engraving, printing &amp; GST quoted

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import ProtectedImage from "./ProtectedImage";
-import { Badge, Modal } from "./ui";
+import { Modal } from "./ui";
 import { IconZoomIn } from "./Icons";
 import { Product } from "./ProductCard";
 
@@ -44,34 +44,13 @@ export default function ProductGallery({
           className="pointer-events-none absolute inset-[22%] rounded-full border border-line-gold/15"
         />
 
-        {/* Status Badges */}
-        {(product.bestSeller || product.newArrival || product.featured) && (
-          <div className="absolute left-3.5 top-3.5 z-10 flex flex-wrap gap-1.5 sm:left-4 sm:top-4">
-            {product.bestSeller && (
-              <Badge variant="premium" size="sm">
-                Popular
-              </Badge>
-            )}
-            {product.newArrival && (
-              <Badge variant="gold" size="sm">
-                New Arrival
-              </Badge>
-            )}
-            {product.featured && (
-              <Badge variant="surface" size="sm">
-                Featured
-              </Badge>
-            )}
-          </div>
-        )}
-
         {/* Spotlight Product Image */}
         <ProtectedImage
           src={imageUrl}
           alt={title}
           priority
-          quality={85}
-          sizes="(max-width: 640px) 340px, (max-width: 1024px) 448px, 560px"
+          quality={75}
+          sizes="(max-width: 640px) 280px, (max-width: 1024px) 448px, 540px"
           className="object-contain p-8 md:p-14"
         />
 

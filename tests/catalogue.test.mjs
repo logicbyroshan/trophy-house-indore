@@ -86,8 +86,8 @@ test("siteConfig helpers generate valid WhatsApp URLs, ImageKit transforms, and 
   assert.ok(decodeURIComponent(wa).includes('Size 10" · 50–200 pcs'));
 
   assert.equal(bandLabel(null), "Price on enquiry");
-  assert.equal(bandLabel(1), "Entry range (1 of 4)");
-  assert.equal(bandLabel(4), "Premium range (4 of 4)");
+  assert.equal(bandLabel(1), "Price on enquiry");
+  assert.equal(bandLabel(4), "Price on enquiry");
 
   assert.equal(displayName({ name: "Star Award", productNo: 3003 }), "Star Award");
   assert.equal(displayName({ name: null, productNo: 7022 }), "Product 7022");

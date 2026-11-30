@@ -7,12 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "python tests/e2e_regression.py",
+    "audit:budgets": "node scripts/check-budgets.mjs",
+    "audit:seo-links": "python tests/seo_and_links_audit.py"
   },
   "dependencies": {
     "next": "^16.2.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "web-vitals": "6.2.3"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

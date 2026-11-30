@@ -2,7 +2,14 @@
 
 import React, { useState } from "react";
 import { siteConfig, whatsappLink } from "@/data/siteConfig";
-import { Button, Heading, useToast } from "./ui";
+import { trackConversion } from "@/lib/analytics";
+import {
+  Button,
+  DatePicker,
+  Heading,
+  formatDisplayDate,
+  useToast,
+} from "./ui";
 import { IconWhatsApp, IconPhone, IconCopy, IconCheck } from "./Icons";
 
 const OCCASIONS = [
@@ -32,6 +39,7 @@ export default function BulkEnquiryBuilder() {
     "Medals",
   ]);
   const [customEngraving, setCustomEngraving] = useState(true);
+  const [eventDate, setEventDate] = useState<string | null>(null);
   const { showToast } = useToast();
 
   const cleanPhone = siteConfig.phones[0].replace(/\s/g, "");
@@ -46,9 +54,12 @@ export default function BulkEnquiryBuilder() {
     );
   };
 
-  const composedMessage = `Hi Trophy House, I'd like a bulk quote.\n• Occasion: ${occasion}\n• Approx. Quantity: ${quantity}\n• Categories: ${selectedCats.join(", ")}\n• Custom Engraving / Logo: ${customEngraving ? "Yes" : "No"}\nCould you share design suggestions, rates & turnaround time?`;
+  const composedMessage = `Hi Trophy House, I'd like a bulk quote.\n• Occasion: ${occasion}\n• Approx. Quantity: ${quantity}\n• Categories: ${selectedCats.join(", ")}${
+    eventDate ? `\n• Target Event Date: ${formatDisplayDate(eventDate)}` : ""
+  }\n• Custom Engraving / Logo: ${customEngraving ? "Yes" : "No"}\nCould you share design suggestions, rates & turnaround time?`;
 
   const handleCopy = async () => {
+    trackConversion("bulk_quote_copy", { occasion, quantity });
     try {
       await navigator.clipboard.writeText(composedMessage);
       showToast("Enquiry summary copied to clipboard", "success");
@@ -58,10 +69,10 @@ export default function BulkEnquiryBuilder() {
   };
 
   return (
-    <div className="ink-band relative overflow-hidden rounded-xl border border-gold/25 p-5 text-on-ink shadow-lg sm:p-8 lg:p-12">
+    <div className="ink-band relative rounded-xl border border-gold/25 p-5 text-on-ink shadow-lg sm:p-8 lg:p-12">
       <div
         aria-hidden="true"
-        className="hairline-gold pointer-events-none absolute inset-x-0 top-0 h-px"
+        className="hairline-gold pointer-events-none absolute inset-x-4 top-0 h-px"
       />
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
@@ -106,7 +117,7 @@ export default function BulkEnquiryBuilder() {
                     type="button"
                     onClick={() => setOccasion(item)}
                     aria-pressed={active}
-                    className={`min-h-[38px] max-w-full rounded-sm border px-3.5 py-2 text-left text-xs font-medium leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    className={`min-h-[38px] max-w-full rounded-[6px] border px-3.5 py-2 text-left text-xs font-medium leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                       active
                         ? "border-gold-bright bg-gold-foil font-semibold text-ink-deep"
                         : "border-on-ink-subtle/30 bg-white/[0.04] text-on-ink-muted hover:border-gold/60 hover:text-on-ink"
@@ -133,7 +144,7 @@ export default function BulkEnquiryBuilder() {
                     type="button"
                     onClick={() => setQuantity(qty)}
                     aria-pressed={active}
-                    className={`nums min-h-[38px] rounded-sm border px-2.5 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    className={`nums min-h-[38px] rounded-[6px] border px-2.5 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                       active
                         ? "border-gold-bright bg-gold-foil font-semibold text-ink-deep"
                         : "border-on-ink-subtle/30 bg-white/[0.04] text-on-ink-muted hover:border-gold/60 hover:text-on-ink"
@@ -160,7 +171,7 @@ export default function BulkEnquiryBuilder() {
                     type="button"
                     onClick={() => toggleCategory(cat)}
                     aria-pressed={active}
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] border px-3.5 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                       active
                         ? "border-gold-bright/80 bg-gold/20 text-gold-champagne"
                         : "border-on-ink-subtle/30 bg-white/[0.04] text-on-ink-muted hover:border-gold/60 hover:text-on-ink"
@@ -172,6 +183,21 @@ export default function BulkEnquiryBuilder() {
                 );
               })}
             </div>
+          </div>
+
+          {/* Event Date Calendar (Optional) */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-on-ink-subtle">
+              4. Event / Target Delivery Date (Optional)
+            </p>
+            <DatePicker
+              tone="ink"
+              value={eventDate}
+              onChange={setEventDate}
+              label="Event or target delivery date"
+              placeholder="Select event or delivery date"
+              className="mt-2.5 sm:max-w-xs"
+            />
           </div>
 
           {/* Custom Engraving Toggle */}
@@ -214,6 +240,13 @@ export default function BulkEnquiryBuilder() {
               variant="whatsapp"
               size="lg"
               fullWidth
+              onClick={() =>
+                trackConversion("whatsapp_enquiry_click", {
+                  source: "bulk_quote_builder",
+                  occasion,
+                  quantity,
+                })
+              }
               iconLeft={<IconWhatsApp className="h-5 w-5" />}
             >
               Send Quote Request on WhatsApp
@@ -224,6 +257,11 @@ export default function BulkEnquiryBuilder() {
                 variant="on-ink-outline"
                 size="md"
                 fullWidth
+                onClick={() =>
+                  trackConversion("phone_call_click", {
+                    source: "bulk_quote_builder",
+                  })
+                }
                 iconLeft={<IconPhone className="h-4 w-4 text-gold-bright" />}
                 className="nums"
               >

@@ -48,14 +48,18 @@ def run_suite():
         active_nav = page.locator('header nav a[aria-current="page"]').first.inner_text().strip()
         check("Desktop nav highlights active category", active_nav == "Metal Trophies", active_nav)
 
-        page.locator('nav[aria-label="Breadcrumb"]').get_by_role("link", name="Home").click()
+        no_cat_bc = page.locator('nav[aria-label="Breadcrumb"]').count() == 0
+        page.locator('header a[aria-label*="Home"]').click()
         page.wait_for_url(BASE + "/")
-        check("Breadcrumb returns to homepage", page.url.rstrip("/") == BASE)
+        check("Category page omits breadcrumbs and header logo returns home", no_cat_bc and page.url.rstrip("/") == BASE)
 
         sm = ctx.request.get(BASE + "/sitemap.xml")
         rb = ctx.request.get(BASE + "/robots.txt")
-        check("sitemap.xml returns 200 with 534 URLs", sm.status == 200 and sm.text().count("<loc>") == 534)
+        check("sitemap.xml returns 200 with 544 URLs", sm.status == 200 and sm.text().count("<loc>") == 544, f"loc_count={sm.text().count('<loc>')}")
         check("robots.txt disallows /search/", rb.status == 200 and "Disallow: /search/" in rb.text())
+        for seo_path in ["/trophy-manufacturer-indore/", "/guides/", "/guides/buying-trophies-in-indore/"]:
+            resp = ctx.request.get(BASE + seo_path)
+            check(f"SEO landing/guide route loads: {seo_path}", resp.status == 200, f"status={resp.status}")
 
         # 2. Dual ThemeToggle Sync (Regression Test for Tablet Header + Drawer)
         print("\n2. Dual Theme Toggle Synchronization & System Preference")
@@ -88,7 +92,8 @@ def run_suite():
         print("\n3. Category Discovery & Filtering")
         page.set_viewport_size({"width": 1440, "height": 900})
         page.goto(BASE + "/wood-trophies/", wait_until="networkidle")
-        page.locator("#sort").select_option("model")
+        page.locator("#sort").click()
+        page.get_by_role("option", name="Model number").click()
         page.wait_for_timeout(150)
         first_grid_card = page.locator('h2:has-text("Designs in Wood Trophies") + div a[href^="/wood-trophies/"]').first.inner_text()
         check("Sort by model ascending ranks Model 3001 first", "3001" in first_grid_card, first_grid_card.replace("\n", " "))
@@ -99,19 +104,13 @@ def run_suite():
         check("Popular pill filters to exact 27 matches", "27 matches" in pop_status, pop_status)
 
         page.get_by_role("button", name="Reset").click()
-        page.locator("#price-range").select_option("4")
         page.wait_for_timeout(120)
-        band4_status = page.locator('[aria-live="polite"]').first.inner_text()
-        check("Price Range 4 filters wood trophies", "10 matches" in band4_status, band4_status)
-
-        page.get_by_role("button", name="Reset").click()
-        page.get_by_role("button", name="Load 24 more designs").click()
-        page.wait_for_timeout(150)
-        after_load = page.locator('[aria-live="polite"]').first.inner_text()
-        check("Load More expands from 24 to 48 designs", "48 of 186" in after_load, after_load)
-
-        page.goto(BASE + "/badges/", wait_until="networkidle")
-        check("Badges category auto-hides Price Range select", page.locator("#price-range").count() == 0)
+        initial_cards = page.locator('h2:has-text("Designs in Wood Trophies") + div a[href^="/wood-trophies/"]').count()
+        load_more_btns = page.get_by_role("button", name="Load 24 more designs").count()
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_timeout(350)
+        lazy_cards = page.locator('h2:has-text("Designs in Wood Trophies") + div a[href^="/wood-trophies/"]').count()
+        check("Lazy scroll appends cards past initial 24 without Load More button", load_more_btns == 0 and initial_cards == 24 and lazy_cards >= 48, f"initial={initial_cards}, afterScroll={lazy_cards}")
 
         # 4. Product Detail Conversion Funnel & Lightbox
         print("\n4. Product Detail Experience")

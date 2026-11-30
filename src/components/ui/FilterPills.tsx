@@ -29,7 +29,7 @@ export default function FilterPills({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={`rail flex items-center gap-2 overflow-x-auto pb-1 ${className}`}
+      className={`rail flex items-center gap-1.5 overflow-x-auto pb-1 ${className}`}
     >
       {items.map((item) => {
         const active = item.id === activeId;
@@ -39,19 +39,21 @@ export default function FilterPills({
             type="button"
             onClick={() => onSelect(item.id)}
             aria-pressed={active}
-            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-sm border font-medium transition duration-200 ease-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-              size === "sm" ? "h-9 px-3.5 text-xs" : "h-10 px-4 text-sm"
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] border font-medium transition duration-200 ease-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+              size === "sm" ? "h-9 px-3 text-xs" : "h-10 px-3.5 text-sm"
             } ${
               active
-                ? "border-gold/50 bg-ink text-on-ink shadow-sm"
+                ? "border-gold/50 bg-ink text-on-ink shadow-xs"
                 : "border-line bg-surface text-muted hover:border-line-gold hover:bg-surface-2 hover:text-text"
             }`}
           >
             <span>{item.label}</span>
             {item.count !== undefined && (
               <span
-                className={`nums ml-2 text-xs ${
-                  active ? "text-gold-bright" : "text-subtle"
+                className={`nums rounded-[4px] px-1.5 py-[2px] text-[0.7rem] font-semibold leading-none ${
+                  active
+                    ? "bg-white/15 text-gold-bright"
+                    : "bg-surface-2 text-subtle"
                 }`}
               >
                 {item.count}

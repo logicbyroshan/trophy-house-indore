@@ -26,12 +26,14 @@ export function Skeleton({
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="skeleton-shimmer aspect-[4/5] w-full" />
-      <div className="space-y-2.5 border-t border-line-soft p-4">
-        <Skeleton variant="text" className="w-4/5" />
-        <Skeleton variant="text" className="h-3 w-1/2" />
-        <Skeleton variant="text" className="mt-3 w-1/3" />
+    <div className="flex flex-col overflow-hidden rounded-md border border-line bg-surface">
+      <div className="skeleton-shimmer aspect-[5/4] w-full" />
+      <div className="flex items-center justify-between gap-2.5 border-t border-line-soft px-3.5 py-3 sm:px-4 sm:py-3.5">
+        <div className="flex-1 space-y-2">
+          <Skeleton variant="text" className="w-4/5" />
+          <Skeleton variant="text" className="h-3 w-1/2" />
+        </div>
+        <Skeleton variant="rectangular" className="h-7 w-7 shrink-0 rounded-[6px]" />
       </div>
     </div>
   );
